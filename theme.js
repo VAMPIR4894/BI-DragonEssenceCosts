@@ -21,12 +21,14 @@
   var ICONS = {
     home: svg('<path d="M15 21v-8a1 1 0 0 0-1-1h-4a1 1 0 0 0-1 1v8"/><path d="M3 10a2 2 0 0 1 .709-1.528l7-5.999a2 2 0 0 1 2.582 0l7 5.999A2 2 0 0 1 21 10v9a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/>'),
     institute: svg('<line x1="3" x2="21" y1="22" y2="22"/><line x1="6" x2="6" y1="18" y2="11"/><line x1="10" x2="10" y1="18" y2="11"/><line x1="14" x2="14" y1="18" y2="11"/><line x1="18" x2="18" y1="18" y2="11"/><polygon points="12 2 20 7 4 7"/>'),
+    shield: svg('<path d="M12 3l7 3v5c0 4.500-3 8-7 10-4-2-7-5.500-7-10V6z"/>'),
     sword: svg('<polyline points="14.5 17.5 3 6 3 3 6 3 17.5 14.5"/><line x1="13" x2="19" y1="19" y2="13"/><line x1="16" x2="20" y1="16" y2="20"/><line x1="19" x2="21" y1="21" y2="19"/>')
   };
   var ITEMS = [
     { href: './', file: 'index.html', label: 'Home', icon: ICONS.home },
     { href: 'bi.html', file: 'bi.html', label: 'Brilliance Institute', icon: ICONS.institute },
-    { href: 'gear.html', file: 'gear.html', label: 'Legendary Gear', icon: ICONS.sword }
+    { href: 'gear.html', file: 'gear.html', label: 'Legendary Gear', icon: ICONS.sword },
+    { href: 'factions.html', file: 'factions.html', label: 'Faction Costs', icon: ICONS.shield }
   ];
   var SIZE = 44, MAG = 68, DIST = 140;
   var here = location.pathname.split('/').pop() || 'index.html';
@@ -69,7 +71,7 @@
 // ---------- Save file: one JSON for every calculator (no accounts) ----------
 // To include a new calculator, add its localStorage key to STORES.
 (function () {
-  var STORES = ['bi-de-calc-v1', 'gear-calc-v1'];
+  var STORES = ['bi-de-calc-v1', 'gear-calc-v1', 'factions-calc-v1'];
   function toast(msg) {
     var t = document.createElement('div');
     t.className = 'thsave-toast'; t.textContent = msg; t.setAttribute('role', 'status');
