@@ -16,6 +16,7 @@
     .ic { font-size: 30px; }
     .t { font-size: 19px; font-weight: 700; color: var(--accent); }
     .d { font-size: 14px; color: #cdbfe8; }
+    .save-row button { padding: 10px 18px; border-radius: 12px; cursor: pointer; font: inherit; font-size: 14px; font-weight: 600; }
     .soon { border-style: dashed; opacity: .6; pointer-events: none; }
     .credit { width: fit-content; margin: 28px auto 0; padding: 8px 16px; border: 1px solid rgba(162, 89, 247,.6); border-radius: 20px; font-weight: 600; background: linear-gradient(45deg, var(--accent), var(--accent-2)); -webkit-background-clip: text; -webkit-text-fill-color: transparent; }
   </style>
@@ -30,6 +31,10 @@
       <a class="card" href="bi.html"><span class="ic">🐉</span><span class="t">Brilliance Institute</span><span class="d">Dragon Essence calculator: unlock T11 troops or hit the 70% Tier 2 target. Shows your DE bill and the cheapest next steps.</span></a>
       <a class="card" href="gear.html"><span class="ic">⚔️</span><span class="t">Legendary Gear</span><span class="d">Runes to level gear up to 40, plus Gold Ingots, Runes and Stones to promote it to 5★.</span></a>
       <div class="card soon"><span class="ic">✨</span><span class="t">More coming</span><span class="d">Pet food, skillbooks, castle, factions and more.</span></div>
+    </div>
+    <div class="save-row">
+      <button class="secondary" data-thsave="download" type="button">Download save (all calculators)</button>
+      <button class="secondary" data-thsave="load" type="button">Load save</button>
     </div>
     <div class="credit">🧛 VAMPIR</div>
   </div>

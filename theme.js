@@ -65,3 +65,58 @@
   if (!window.GlowCursor || !window.matchMedia('(hover: hover) and (pointer: fine)').matches) return;
   GlowCursor({ color: '#a259f7', secondaryColor: '#6d28d9', intensity: 1.3, trailWidth: 3, linger: 1.4, glow: 1.2, hotspot: 0.8, clickBurst: true, quality: 'medium', theme: 'dark' });
 })();
+
+// ---------- Save file: one JSON for every calculator (no accounts) ----------
+// To include a new calculator, add its localStorage key to STORES.
+(function () {
+  var STORES = ['bi-de-calc-v1', 'gear-calc-v1'];
+  function toast(msg) {
+    var t = document.createElement('div');
+    t.className = 'thsave-toast'; t.textContent = msg; t.setAttribute('role', 'status');
+    document.body.appendChild(t);
+    setTimeout(function () { t.classList.add('out'); }, 2200);
+    setTimeout(function () { t.remove(); }, 2700);
+  }
+  function download() {
+    var stores = {};
+    STORES.forEach(function (k) {
+      try { var raw = localStorage.getItem(k); if (raw) stores[k] = JSON.parse(raw); } catch (e) {}
+    });
+    var payload = { app: 'thcalc', version: 2, savedAt: new Date().toISOString(), stores: stores };
+    var a = document.createElement('a');
+    a.href = URL.createObjectURL(new Blob([JSON.stringify(payload, null, 2)], { type: 'application/json' }));
+    a.download = 'thcalc-save-' + new Date().toISOString().slice(0, 10) + '.json';
+    document.body.appendChild(a); a.click(); a.remove();
+    setTimeout(function () { URL.revokeObjectURL(a.href); }, 1000);
+    toast('Save file downloaded.');
+  }
+  function load(file) {
+    if (!file) return;
+    if (file.size > 1e6) { toast("That file isn't a valid save."); return; }
+    file.text().then(function (text) {
+      var obj = JSON.parse(text), stores = null;
+      if (obj && obj.app === 'thcalc' && obj.stores && typeof obj.stores === 'object') stores = obj.stores;
+      else if (obj && obj.app === 'thcalc-bi-de' && obj.data) stores = { 'bi-de-calc-v1': obj.data };   // older BI-only files
+      if (!stores) throw new Error('shape');
+      var n = 0;
+      STORES.forEach(function (k) {
+        if (stores[k] && typeof stores[k] === 'object') { localStorage.setItem(k, JSON.stringify(stores[k])); n++; }
+      });
+      if (!n) throw new Error('empty');
+      // each page validates its own data when it loads, so reload to apply
+      sessionStorage.setItem('thcalc-loaded', '1');
+      location.href = location.pathname + location.search;
+    }).catch(function () { toast("That file isn't a valid save."); });
+  }
+  var input = document.createElement('input');
+  input.type = 'file'; input.accept = '.json,application/json'; input.hidden = true;
+  input.addEventListener('change', function () { var f = input.files && input.files[0]; input.value = ''; load(f); });
+  document.body.appendChild(input);
+  window.THSave = { download: download, pick: function () { input.click(); }, STORES: STORES };
+  document.addEventListener('click', function (e) {
+    var b = e.target.closest && e.target.closest('[data-thsave]');
+    if (!b) return;
+    if (b.getAttribute('data-thsave') === 'download') download(); else input.click();
+  });
+  if (sessionStorage.getItem('thcalc-loaded')) { sessionStorage.removeItem('thcalc-loaded'); toast('Save loaded.'); }
+})();

@@ -285,6 +285,20 @@
     .steps li { margin: 2px 0; }
     .note { font-size: 13px; color: #9a8fb5; margin-top: 8px; }
 
+    .faction-bd { margin: 14px 0 0; }
+    @media (min-width: 1100px) {
+      .faction-body:not([hidden]) { display: grid; grid-template-columns: minmax(0, 1fr) minmax(380px, 34%); column-gap: 20px; align-items: start; }
+      .faction-body > .faction-actions { grid-column: 1 / -1; }
+      .faction-body > .rows { grid-column: 1; display: block; }
+      .faction-bd { grid-column: 2; grid-row: 2; margin: 0; position: sticky; top: 14px; max-height: calc(100vh - 28px); overflow-y: auto; }
+      .faction-bd table { font-size: 12px; }
+      .faction-bd th, .faction-bd td { padding: 5px 4px; }
+    }
+    @media (min-width: 1500px) { .faction-body > .rows { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); column-gap: 32px; } }
+    .faction-bd > summary { cursor: pointer; color: rgb(var(--f)); color: var(--fl); font-weight: 600; padding: 6px 0; }
+    .faction-bd table { background: rgba(0,0,0,.35); }
+    .faction-bd th { background: rgba(var(--f), .12); color: var(--fl); }
+
     /* ---------- Toast ---------- */
     .toast {
       position: fixed;
@@ -346,7 +360,14 @@
     .grp-wrap { break-inside: avoid; }
 
     @media (min-width: 1100px) {
-      .container { max-width: 1360px; }
+      /* Tier 2: summary stays top right beside the tabs; faction cards run full width underneath */
+      .layout.t2 { grid-template-columns: minmax(0, 1fr) auto; row-gap: 16px; }
+      .layout.t2 .main { display: contents; }
+      .layout.t2 .tabs { grid-column: 1; grid-row: 1; }
+      .layout.t2 .toolbar { grid-column: 2; grid-row: 1; margin: 0; align-self: center; }
+      .layout.t2 .side { grid-column: 1 / -1; grid-row: 2; position: static; max-height: none; overflow: visible; }
+      .layout.t2 .panel { grid-column: 1 / -1; grid-row: 3; }
+      .container { max-width: none; padding: 0 28px; }
       .layout { display: grid; grid-template-columns: minmax(0, 1fr) 360px; gap: 20px; align-items: start; }
       .side {
         display: flex;
@@ -425,6 +446,145 @@
   </style>
 <link rel="preconnect" href="https://fonts.googleapis.com"><link href="https://fonts.googleapis.com/css2?family=Syne:wght@400;500;600;700;800&family=DM+Mono:wght@300;400;500&family=Orbitron:wght@500;700;900&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="theme.css">
+
+  <style id="redesign">
+    :root { --bg-0:#070711; --bg-1:#0d1020; --card:#11152a; --elev:#171b35; --line:rgba(255,255,255,.08); }
+    body { background: radial-gradient(1200px 600px at 50% -10%, rgba(168,85,247,.14), transparent 60%), var(--bg-0) !important; }
+    h1 { font-size: clamp(1.4rem, 2.4vw, 2rem) !important; letter-spacing: .04em; }
+
+    /* ---- Faction navigation ---- */
+    .fnav { display: grid; grid-template-columns: repeat(3, minmax(0,1fr)); gap: 12px; margin: 4px 0 16px; }
+    .fnav-card { --c: 59,130,246; --ch:#60a5fa; position: relative; display: grid; grid-template-columns: auto 1fr auto; grid-template-areas: "ico txt pct" "bar bar bar"; align-items: center; gap: 8px 12px; text-align: left; padding: 16px; border-radius: 16px; background: var(--card) !important; border: 1px solid rgba(var(--c), .25) !important; color: #e8e6f5 !important; box-shadow: none !important; transform: none; }
+    .fnav-card.horde { --c: 239,68,68; --ch:#f87171; } .fnav-card.nature { --c: 34,197,94; --ch:#4ade80; }
+    .fnav-card:hover { background: linear-gradient(135deg, rgba(var(--c), .12), var(--card)) !important; border-color: rgba(var(--c), .55) !important; transform: translateY(-2px); }
+    .fnav-card[aria-selected="true"] { background: linear-gradient(135deg, rgba(var(--c), .20), var(--elev)) !important; border-color: rgb(var(--c)) !important; box-shadow: 0 0 28px rgba(var(--c), .20) !important; }
+    .fnav-card[aria-selected="true"]::after { content: ''; position: absolute; left: 16px; right: 16px; bottom: -1px; height: 3px; border-radius: 3px; background: rgb(var(--c)); }
+    .fnav-card .fico { grid-area: ico; width: 40px; height: 40px; border-radius: 12px; display: grid; place-items: center; background: rgba(var(--c), .14); color: var(--ch); border: 1px solid rgba(var(--c), .3); }
+    .fnav-card .fico svg { width: 22px; height: 22px; }
+    .fnav-card .fn-txt { grid-area: txt; display: flex; flex-direction: column; min-width: 0; }
+    .fnav-card .fn-name { font-weight: 700; font-size: 16px; letter-spacing: .06em; text-transform: uppercase; color: var(--ch); }
+    .fnav-card .fn-sub { font-size: 12px; color: #9a9bb8; }
+    .fnav-card .fn-pct { grid-area: pct; font-size: 22px; font-weight: 700; color: #fff; }
+    .fnav-card .fn-bar { grid-area: bar; height: 6px; border-radius: 6px; background: rgba(255,255,255,.08); overflow: hidden; }
+    .fnav-card .fn-bar > span { display: block; height: 100%; width: 0; background: linear-gradient(90deg, rgb(var(--c)), var(--ch)); transition: width .3s; }
+
+    /* ---- Faction workspace ---- */
+    .faction-card { margin-top: 0 !important; border-radius: 20px !important; background: linear-gradient(180deg, rgba(var(--f), .08), var(--bg-1) 220px) !important; border: 1px solid rgba(var(--f), .35) !important; box-shadow: 0 0 40px rgba(var(--f), .12) !important; }
+    .faction-card[hidden] { display: none !important; }
+    .faction-card.enter { animation: fIn .28s ease; }
+    @keyframes fIn { from { opacity: 0; transform: translateY(6px); } to { opacity: 1; transform: none; } }
+    .fov { display: grid !important; grid-template-columns: 1fr auto !important; gap: 16px 24px !important; padding: 24px !important; align-items: center; cursor: default; }
+    .fov:hover { background: transparent !important; }
+    .fov-id { display: flex; align-items: center; gap: 16px; }
+    .fov .fico { width: 52px; height: 52px; border-radius: 16px; display: grid; place-items: center; background: rgba(var(--f), .15); color: var(--fl); border: 1px solid rgba(var(--f), .35); }
+    .fov .fico svg { width: 28px; height: 28px; }
+    .fov .fname { font-size: 24px; margin: 0; color: var(--fl); letter-spacing: .08em; text-transform: uppercase; }
+    .fov .fsub { font-size: 12px; color: #9a9bb8; }
+    .fmetrics { display: flex; gap: 12px; }
+    .fm { min-width: 110px; padding: 12px 16px; border-radius: 12px; background: rgba(0,0,0,.28); border: 1px solid rgba(var(--f), .22); display: flex; flex-direction: column; }
+    .fm b { font-size: 20px; color: #fff; font-weight: 700; white-space: nowrap; }
+    .fm span { font-size: 11px; text-transform: uppercase; letter-spacing: .08em; color: var(--fl); }
+    .fov .mini { grid-column: 1 / -1; height: 10px !important; border-radius: 10px !important; }
+    .faction-body { padding: 0 24px 24px !important; }
+    .faction-actions { margin-top: 0 !important; padding-bottom: 16px; }
+    .faction-actions button { border-radius: 8px !important; }
+
+    /* ---- Category panels ---- */
+    .rows { gap: 16px !important; }
+    .grp-wrap { background: rgba(255,255,255,.025); border: 1px solid var(--line); border-radius: 16px; padding: 12px 16px 8px; margin-bottom: 16px; break-inside: avoid; }
+    .grp { display: flex !important; justify-content: space-between; align-items: center; margin: 0 0 4px !important; padding: 4px 0 12px !important; font-size: 12px !important; }
+    .grp-prog { font-size: 11px; letter-spacing: .04em; padding: 3px 10px; border-radius: 999px; background: rgba(var(--f, 168,85,247), .12); color: var(--fl, #c084fc); text-transform: none; }
+    .grp-prog.full { background: rgba(var(--f, 168,85,247), .3); }
+    .rrow { padding: 10px 8px !important; border-radius: 8px; transition: background .15s; }
+    .rrow:hover { background: rgba(var(--f, 168,85,247), .07); }
+    .rrow:last-child { border-bottom: none !important; }
+    .number-btn { width: 32px !important; height: 32px !important; border-radius: 8px !important; }
+
+    /* ---- Breakdown ---- */
+    .faction-bd { background: rgba(0,0,0,.25); border: 1px solid rgba(var(--f), .22); border-radius: 16px; padding: 16px; }
+    .faction-bd h3 { margin: 0 0 12px; font-size: 13px; letter-spacing: .1em; text-transform: uppercase; color: var(--fl); }
+    .bd-scroll { overflow: auto; max-height: 70vh; border-radius: 12px; }
+    .bd-scroll table { min-width: 460px; }
+    .bd-scroll th { position: sticky; top: 0; z-index: 1; background: #1a1230 !important; }
+    .faction-bd tbody tr:hover td { background: rgba(var(--f), .08); }
+    .faction-bd td:last-child { color: var(--fl); font-weight: 600; }
+
+    /* ---- Global dashboard ---- */
+    .summary { border-radius: 20px !important; background: linear-gradient(180deg, var(--elev), var(--card)) !important; border: 1px solid rgba(168,85,247,.3) !important; }
+    .sum-bar { height: 14px !important; border-radius: 14px !important; }
+    .sum-bar .fill { background: linear-gradient(90deg, #9333ea, #a855f7, #c084fc) !important; box-shadow: 0 0 14px rgba(168,85,247,.5); }
+    .sum-bar .mark { background: #fff; box-shadow: 0 0 8px #fff; }
+    .sum-metrics { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin-top: 14px; }
+    .sum-metrics > div { background: rgba(168,85,247,.08); border: 1px solid rgba(168,85,247,.2); border-radius: 12px; padding: 8px 10px; display: flex; flex-direction: column; }
+    .sum-metrics b { font-size: 15px; color: #fff; }
+    .sum-metrics span { font-size: 10px; text-transform: uppercase; letter-spacing: .08em; color: #c084fc; }
+
+    @media (min-width: 1100px) {
+      .faction-body:not([hidden]) { grid-template-columns: minmax(0, 1fr) minmax(400px, 36%) !important; }
+      .faction-bd { position: sticky; top: 14px; max-height: calc(100vh - 28px); }
+      .faction-bd .bd-scroll { max-height: calc(100vh - 110px); }
+    }
+    @media (min-width: 1100px) {
+      .layout.t2 .summary { display: grid; grid-template-columns: minmax(260px, 1fr) minmax(320px, 1.4fr) auto; grid-template-areas: "head bar met" "sub bar met"; column-gap: 40px; align-items: center; padding: 24px 28px !important; }
+      .layout.t2 .summary .sum-head { grid-area: head; align-self: end; }
+      .layout.t2 .summary .sum-sub { grid-area: sub; align-self: start; }
+      .layout.t2 .summary .sum-row { grid-area: bar; margin: 0; }
+      .layout.t2 .summary .sum-metrics { grid-area: met; margin: 0; grid-template-columns: repeat(3, 150px); gap: 12px; }
+      .layout.t2 .summary .sum-head b { font-size: 40px; }
+      .layout.t2 .summary .sum-metrics > div { padding: 12px 16px; }
+      .layout.t2 .summary .sum-metrics b { font-size: 22px; }
+      .layout.t2 .summary .sum-bar { height: 18px !important; }
+      .layout.t2 .summary .sum-pct { font-size: 24px; min-width: 80px; }
+    }
+    @media (max-width: 800px) {
+      .fnav { gap: 8px; }
+      .fnav-card { grid-template-columns: minmax(0,1fr); grid-template-areas: "txt" "pct" "bar"; justify-items: center; text-align: center; gap: 4px; padding: 12px 6px; }
+      .fnav-card .fn-bar { width: 100%; }
+      .fnav-card .fico { display: none; }
+      .fnav-card .fn-name { font-size: 12px; letter-spacing: .04em; } .fnav-card .fn-pct { font-size: 16px; } .fnav-card .fn-sub { display: none; }
+      .fov { grid-template-columns: 1fr !important; padding: 16px !important; }
+      .fmetrics { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
+      .fm { min-width: 0; padding: 8px 10px; } .fm b { font-size: 14px; }
+      .faction-body { padding: 0 12px 16px !important; }
+      .rows { display: block !important; }
+    }
+      .faction-body > .rows { display: flex !important; flex-direction: column; gap: 16px; column-count: auto !important; }
+    .faction-body > .rows > .rcol { display: contents; }
+    .faction-body > .rows .grp-wrap { margin-bottom: 0 !important; }
+    @media (min-width: 1100px) {
+      .faction-body > .rows { display: grid !important; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr) !important; column-gap: 16px !important; align-items: start; }
+      .faction-body > .rows > .rcol { display: flex; flex-direction: column; gap: 16px; }
+    }
+      .bdl { display: flex; flex-direction: column; }
+    .bdr { display: grid; grid-template-columns: minmax(0, 1.4fr) minmax(40px, 1fr) 46px 62px 62px; align-items: center; gap: 12px; padding: 9px 6px; border-bottom: 1px solid var(--line); font-size: 13px; }
+    .bdr:hover { background: rgba(var(--f), .07); }
+    .bdr.head, .bdr.bdtot { font-weight: 700; }
+    .bdn { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+    .bdb { height: 6px; border-radius: 6px; background: rgba(255,255,255,.08); overflow: hidden; }
+    .bdb > span { display: block; height: 100%; background: linear-gradient(90deg, rgb(var(--f)), var(--fl)); border-radius: 6px; }
+    .bdlv { text-align: right; color: #c9cae0; font-variant-numeric: tabular-nums; }
+    .bdsp { text-align: right; color: #8d8fae; font-variant-numeric: tabular-nums; }
+    .bdre { text-align: right; color: var(--fl); font-weight: 600; font-variant-numeric: tabular-nums; }
+    .bdr.done .bdn, .bdr.done .bdlv, .bdr.done .bdsp { opacity: .45; }
+    .bdtot { border-bottom: none; border-top: 1px solid rgba(var(--f), .4); margin-top: 4px; }
+    .bd-scroll { overflow-y: auto; overflow-x: hidden; }
+    @media (max-width: 800px) { .bdr { grid-template-columns: minmax(0, 1fr) 40px 56px 56px; } .bdb { display: none; } }
+      .toolbar { display: flex; align-items: center; gap: 12px; margin: 0 !important; }
+    .tb-group { display: flex; border-radius: 12px; overflow: hidden; background: var(--card); border: 1px solid rgba(168,85,247,.28); }
+    .tb-btn { display: inline-flex; align-items: center; gap: 8px; height: 40px; padding: 0 16px !important; border-radius: 0 !important; background: transparent !important; color: #ddd6f3 !important; border: none !important; box-shadow: none !important; font-size: 13px; font-weight: 600; white-space: nowrap; transform: none !important; }
+    .tb-btn svg { width: 17px; height: 17px; color: #c084fc; flex: none; }
+    .tb-group .tb-btn + .tb-btn { border-left: 1px solid rgba(168,85,247,.2) !important; }
+    .tb-btn:hover { background: rgba(168,85,247,.16) !important; color: #fff !important; }
+    .tb-reset { border-radius: 12px !important; border: 1px solid rgba(239,68,68,.35) !important; background: rgba(239,68,68,.06) !important; }
+    .tb-reset svg { color: #f87171; }
+    .tb-reset:hover { background: rgba(239,68,68,.18) !important; border-color: rgba(239,68,68,.6) !important; }
+    @media (max-width: 800px) {
+      .toolbar { flex-wrap: wrap; justify-content: center; margin: 12px 0 !important; }
+      .tb-btn { height: 44px; padding: 0 12px !important; }
+      .tb-btn span { font-size: 12px; }
+    }
+    @media (max-width: 480px) { .tb-group .tb-btn svg { display: none; } }
+  </style>
 </head>
 <body>
   <div class="container">
@@ -445,9 +605,13 @@
       <button class="tab" role="tab" id="tab-t2" aria-controls="panel-t2" aria-selected="false" tabindex="-1">Tier 2 Unlock (70%)</button>
     </div>
 
-    <div class="toolbar">
-      <button class="secondary" id="shareBtn" type="button">Copy share link</button>
-      <button class="secondary" id="resetBtn" type="button">Reset this tab</button>
+    <div class="toolbar" role="group" aria-label="Share and save">
+      <div class="tb-group">
+        <button class="tb-btn" id="shareBtn" type="button"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="18" cy="5" r="3"/><circle cx="6" cy="12" r="3"/><circle cx="18" cy="19" r="3"/><path d="M8.6 10.6l6.8-4M8.6 13.4l6.8 4"/></svg><span>Share link</span></button>
+        <button class="tb-btn" id="exportBtn" type="button" data-thsave="download" title="Download one save file for all calculators"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 4v11M7 11l5 5 5-5M5 20h14"/></svg><span>Download save</span></button>
+        <button class="tb-btn" id="importBtn" type="button" data-thsave="load" title="Load a save file you downloaded earlier"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 16V5M7 9l5-5 5 5M5 20h14"/></svg><span>Load save</span></button>
+      </div>
+      <button class="tb-btn tb-reset" id="resetBtn" type="button"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 12a9 9 0 1 0 3-6.7L3 8M3 3v5h5"/></svg><span>Reset tab</span></button>
     </div>
 
     <div class="panel">
@@ -465,6 +629,7 @@
 
       <!-- Tier 2: 70% combined progress -->
       <div id="panel-t2" role="tabpanel" aria-labelledby="tab-t2" hidden>
+        <div class="fnav" id="fnav" role="tablist" aria-label="Faction"></div>
         <div id="t2Factions"></div>
       </div>
     </div>
@@ -476,10 +641,6 @@
       <details class="breakdown" id="t1Breakdown">
         <summary>Per-research breakdown &amp; cheapest next steps</summary>
         <div class="bd-body" id="t1BreakdownBody"></div>
-      </details>
-      <details class="breakdown" id="t2Breakdown" hidden>
-        <summary>Per-faction breakdown</summary>
-        <div class="bd-body" id="t2BreakdownBody"></div>
       </details>
     </aside>
     </div>
@@ -686,6 +847,7 @@
     input.addEventListener('focus', () => input.select());
   }
 
+  const groupRefs = {};
   function buildRows(container, scope) {
     container.classList.add('rows');
     let lastReq = null, group = container;
@@ -696,9 +858,16 @@
         group.className = 'grp-wrap';
         const h = document.createElement('div');
         h.className = 'grp';
-        h.textContent = 'Brilliance Institute level ' + r.biReq;
+        h.innerHTML = '<span>Brilliance Institute level ' + r.biReq + '</span><span class="grp-prog"></span>';
         group.appendChild(h);
-        container.appendChild(group);
+        group._rs = [];
+        (groupRefs[scope] = groupRefs[scope] || []).push({ el: h.querySelector('.grp-prog'), rs: group._rs });
+        if (scope !== 't1') {
+          // two stacked columns, alternating (1|3, 5|7, ...) so there are no row gaps; `order` keeps phone order intact
+          if (!container._cols) { container._cols = [0, 1].map(() => { const c = document.createElement('div'); c.className = 'rcol'; container.appendChild(c); return c; }); container._n = 0; }
+          group.style.order = container._n;
+          container._cols[container._n++ % 2].appendChild(group);
+        } else container.appendChild(group);
       }
       const row = document.createElement('div');
       row.className = 'rrow';
@@ -744,6 +913,7 @@
       max.addEventListener('click', () => setLevel(scope, r.id, r.costs.length));
 
       row.append(name, stepper, max);
+      group._rs.push(r);
       group.appendChild(row);
       refs[scope][r.id] = { row, meta, input, minus, plus, max, r };
       order[scope].push(input);
@@ -765,31 +935,40 @@
   buildRows(document.getElementById('t1Rows'), 't1');
 
   // Tier 2 faction accordions
-  const factionRefs = [];
+  const factionRefs = [], navRefs = [];
+  const ICONS = {
+    league: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3l7 3v5c0 4.5-3 8-7 10-4-2-7-5.500-7-10V6z"/></svg>',
+    horde: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3c1 3 5 5 5 10a5 5 0 0 1-10 0c0-2 1-3 2-4 .3 1.500 1 2 2 2-1-3-.5-5 1-8z"/></svg>',
+    nature: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M5 19c0-8 5-13 14-14 0 9-5 14-13 14"/><path d="M5 19c3-4 6-6 9-8"/></svg>'
+  };
+  let activeFaction = Math.min(2, Math.max(0, parseInt(sessionStorage.getItem('bi-faction') || '0', 10) || 0));
+  function showFaction(i) {
+    activeFaction = i;
+    try { sessionStorage.setItem('bi-faction', String(i)); } catch (e) {}
+    factionRefs.forEach((f, j) => { f.card.hidden = j !== i; });
+    navRefs.forEach((n, j) => { n.btn.setAttribute('aria-selected', String(j === i)); n.btn.tabIndex = j === i ? 0 : -1; });
+    const card = factionRefs[i].card;
+    card.classList.remove('enter'); void card.offsetWidth; card.classList.add('enter');
+  }
   FACTIONS.forEach((def, i) => {
     const scope = 'f' + i;
     const card = document.createElement('div');
     card.className = 'faction-card ' + def.cls;
 
-    const head = document.createElement('button');
-    head.type = 'button'; head.className = 'faction-head';
-    head.setAttribute('aria-expanded', i === 0 ? 'true' : 'false');
-    head.innerHTML = '<span class="fname">' + def.name + '</span><span class="mini"><div></div></span>' +
-                     '<span class="fstat"></span>';
-    const chev = document.createElement('span'); chev.className = 'chev';
-    head.querySelector('.fstat').after(chev);
-    head.style.gridTemplateColumns = 'auto 1fr auto auto';
+    const head = document.createElement('div');
+    head.className = 'faction-head fov';
+    head.innerHTML =
+      '<div class="fov-id"><span class="fico">' + ICONS[def.cls] + '</span><div><h2 class="fname">' + def.name + '</h2><div class="fsub">Faction workspace</div></div></div>' +
+      '<div class="fmetrics">' +
+        '<div class="fm"><b data-k="pct">0%</b><span>Progress</span></div>' +
+        '<div class="fm"><b data-k="spent">0</b><span>DE spent</span></div>' +
+        '<div class="fm"><b data-k="left">0</b><span>DE remaining</span></div>' +
+      '</div>' +
+      '<div class="mini"><div></div></div>';
 
     const body = document.createElement('div');
     body.className = 'faction-body';
     body.id = 'faction-body-' + i;
-    body.hidden = i !== 0;
-    head.setAttribute('aria-controls', body.id);
-    head.addEventListener('click', () => {
-      const open = head.getAttribute('aria-expanded') === 'true';
-      head.setAttribute('aria-expanded', String(!open));
-      body.hidden = open;
-    });
 
     const actions = document.createElement('div');
     actions.className = 'faction-actions';
@@ -809,10 +988,22 @@
 
     const rows = document.createElement('div');
     buildRows(rows, scope);
-    body.append(actions, rows);
+    const bd = document.createElement('section');
+    bd.className = 'faction-bd';
+    bd.innerHTML = '<h3>Research breakdown</h3><div class="bdl bdhead"><div class="bdr head"><span class="bdn">Research</span><span class="bdb"></span><span class="bdlv">Lv</span><span class="bdsp">Spent</span><span class="bdre">Left</span></div></div><div class="bd-body bd-scroll"></div>';
+    body.append(actions, rows, bd);
     card.append(head, body);
     document.getElementById('t2Factions').appendChild(card);
-    factionRefs.push({ bar: head.querySelector('.mini > div'), stat: head.querySelector('.fstat') });
+    const q = k => head.querySelector('[data-k=' + k + ']');
+    factionRefs.push({ card, bd: bd.querySelector('.bd-body'), bar: head.querySelector('.mini > div'), pct: q('pct'), spent: q('spent'), left: q('left') });
+
+    const nb = document.createElement('button');
+    nb.type = 'button'; nb.className = 'fnav-card ' + def.cls; nb.setAttribute('role', 'tab');
+    nb.innerHTML = '<span class="fico">' + ICONS[def.cls] + '</span><span class="fn-txt"><span class="fn-name">' + def.name + '</span>' +
+      '<span class="fn-sub"></span></span><span class="fn-pct">0%</span><span class="fn-bar"><span></span></span>';
+    nb.addEventListener('click', () => showFaction(i));
+    document.getElementById('fnav').appendChild(nb);
+    navRefs.push({ btn: nb, pct: nb.querySelector('.fn-pct'), sub: nb.querySelector('.fn-sub'), bar: nb.querySelector('.fn-bar > span') });
   });
 
   // ---------- Rendering ----------
@@ -844,6 +1035,13 @@
         ui.meta.textContent = text; ui.meta.className = cls;
       });
     });
+
+    SCOPES.forEach(scope => (groupRefs[scope] || []).forEach(g => {
+      const have = g.rs.reduce((a, r) => a + getLevel(scope, r.id), 0);
+      const tot = g.rs.reduce((a, r) => a + r.costs.length, 0);
+      g.el.textContent = have + ' / ' + tot + ' levels';
+      g.el.classList.toggle('full', have >= tot);
+    }));
 
     const t = state.tab;
     document.getElementById('introText').textContent = INTRO[t];
@@ -892,19 +1090,34 @@
         '<div class="sum-sub">Combined progress ' + p.toFixed(2) + '% — ' + fmt(c.grandSpent) + ' / ' + fmt(c.grandTotal) + ' DE (need ' + fmt(c.needed) + ' DE)</div>' +
         '<div class="sum-row"><div class="sum-bar"><div class="fill" style="width:' + p.toFixed(1) + '%"></div>' +
         '<div class="mark" style="left:' + (T2_REQUIRED_PCT * 100) + '%"><span>70%</span></div></div>' +
-        '<div class="sum-pct">' + p.toFixed(1) + '%</div></div>';
+        '<div class="sum-pct">' + p.toFixed(1) + '%</div></div>' +
+        '<div class="sum-metrics"><div><b>' + fmt(c.grandTotal) + '</b><span>Total DE</span></div>' +
+        '<div><b>' + fmt(c.grandSpent) + '</b><span>Spent</span></div>' +
+        '<div><b>' + fmt(c.left) + '</b><span>To reach 70%</span></div></div>';
 
       c.factions.forEach((f, i) => {
         const fp = pct(f.spent, f.total);
         factionRefs[i].bar.style.width = fp.toFixed(1) + '%';
-        factionRefs[i].stat.textContent = fp.toFixed(1) + '% · ' + fmt(f.spent) + ' / ' + fmt(f.total) + ' DE';
+        factionRefs[i].pct.textContent = fp.toFixed(1) + '%';
+        factionRefs[i].spent.textContent = fmt(f.spent) + ' / ' + fmt(f.total);
+        factionRefs[i].left.textContent = fmt(f.total - f.spent);
+        navRefs[i].pct.textContent = Math.floor(fp) + '%';
+        navRefs[i].bar.style.width = fp.toFixed(1) + '%';
+        navRefs[i].sub.textContent = fmt(f.total - f.spent) + ' DE left';
       });
 
-      document.getElementById('t2BreakdownBody').innerHTML = c.factions.map((f, i) =>
-        '<h4 style="color:' + ['#93c5fd', '#fca5a5', '#86efac'][i] + '">' + FACTIONS[i].name + ' — ' + fmt(f.spent) + ' / ' + fmt(f.total) + ' DE spent (' + pct(f.spent, f.total).toFixed(2) + '%)</h4>' +
-        '<table><thead><tr><th class="text-left">Research</th><th>Current</th><th>Max</th><th>DE Spent</th><th>DE Remaining</th></tr></thead><tbody>' +
-        f.rows.map(r => '<tr><td class="text-left">' + r.name + '</td><td>' + r.lv + '</td><td>' + r.max + '</td><td>' + fmt(r.spent) + '</td><td>' + fmt(r.left) + '</td></tr>').join('') +
-        '</tbody></table>').join('');
+      c.factions.forEach((f, i) => {
+        const tl = f.rows.reduce((a, r) => a + r.lv, 0), tm = f.rows.reduce((a, r) => a + r.max, 0);
+        factionRefs[i].bd.innerHTML = '<div class="bdl">' + f.rows.map(r => {
+          const p = r.max ? r.lv / r.max * 100 : 100;
+          return '<div class="bdr' + (r.left === 0 ? ' done' : '') + '"><span class="bdn">' + r.name + '</span>' +
+            '<span class="bdb"><span style="width:' + p.toFixed(0) + '%"></span></span>' +
+            '<span class="bdlv">' + r.lv + '/' + r.max + '</span>' +
+            '<span class="bdsp">' + fmt(r.spent) + '</span><span class="bdre">' + (r.left === 0 ? '✓' : fmt(r.left)) + '</span></div>';
+        }).join('') +
+        '<div class="bdr bdtot"><span class="bdn">Total</span><span class="bdb"></span><span class="bdlv">' + tl + '/' + tm + '</span>' +
+        '<span class="bdsp">' + fmt(f.spent) + '</span><span class="bdre">' + fmt(f.total - f.spent) + '</span></div></div>';
+      });
     }
   }
 
@@ -917,13 +1130,14 @@
   // ---------- Tabs ----------
   function showTab(tab, focus) {
     state.tab = tab;
+    document.querySelector('.layout').classList.toggle('t2', tab === 't2');
     ['t1', 't2'].forEach(t => {
       const sel = t === tab;
       const btn = document.getElementById('tab-' + t);
       btn.setAttribute('aria-selected', String(sel));
       btn.tabIndex = sel ? 0 : -1;
       document.getElementById('panel-' + t).hidden = !sel;
-      document.getElementById(t + 'Breakdown').hidden = !sel;
+      const bdEl = document.getElementById(t + 'Breakdown'); if (bdEl) bdEl.hidden = !sel;
       if (sel && focus) btn.focus();
     });
     changed();
@@ -980,7 +1194,7 @@
   // On wide screens the breakdown lives in the side panel, so keep it open.
   const wideScreen = window.matchMedia('(min-width: 1100px)');
   function syncBreakdown() {
-    if (wideScreen.matches) ['t1Breakdown', 't2Breakdown'].forEach(id => { document.getElementById(id).open = true; });
+    if (wideScreen.matches) ['t1Breakdown'].forEach(id => { document.getElementById(id).open = true; });
   }
   wideScreen.addEventListener('change', syncBreakdown);
 
@@ -988,6 +1202,7 @@
 
   // ---------- Init ----------
   adopt(loadInitial());
+  showFaction(activeFaction);
   showTab(state.tab);
   syncBreakdown();
   </script>
