@@ -94,9 +94,12 @@
     .ws { background: linear-gradient(180deg, rgba(var(--c), .08), #0d1020 240px) !important; border: 1px solid rgba(var(--c), .35) !important; }
     .sec.head2 { display: flex; align-items: center; gap: 10px; }
     .hlist { display: grid; grid-template-columns: repeat(auto-fill, minmax(560px, 1fr)); gap: 10px; margin-bottom: 8px; }
-    .hrow { display: grid; grid-template-columns: minmax(0, 0.9fr) auto auto auto auto; align-items: center; gap: 12px; padding: 10px 14px; border-radius: 12px; background: rgba(255,255,255,.03); border: 1px solid rgba(255,255,255,.08); }
+    .hrow { display: grid; grid-template-columns: minmax(130px, 1fr) auto auto auto; align-items: center; gap: 12px; padding: 10px 14px; border-radius: 12px; background: rgba(255,255,255,.03); border: 1px solid rgba(255,255,255,.08); }
     .hrow:hover { border-color: rgba(var(--c), .4); background: rgba(var(--c), .06); }
-    .hn b { display: block; font-size: 14px; }
+    .hn b { display: block; font-size: 14px; white-space: nowrap; }
+    .hn b i { font-style: normal; font-size: 11px; font-weight: 600; margin-left: 6px; letter-spacing: .04em; }
+    .hrow.mythic .hn b i { color: #fb923c; } .hrow.legend .hn b i { color: #facc15; }
+    .hn span { white-space: nowrap; }
     .rar { display: inline-flex; border-radius: 8px; overflow: hidden; border: 1px solid rgba(255,255,255,.15); }
     .rar button { padding: 4px 9px !important; font-size: 11px !important; font-weight: 600; border-radius: 0 !important; background: transparent !important; color: #9a9bb8 !important; border: none !important; box-shadow: none !important; transform: none !important; cursor: pointer; }
     .rar button + button { border-left: 1px solid rgba(255,255,255,.15) !important; }
@@ -117,7 +120,7 @@
     button.mx:disabled { opacity: .35; cursor: default; }
     button.mx.ghost { background: transparent !important; border-color: rgba(255,255,255,.25) !important; }
     @media (max-width: 900px) { .hlist { grid-template-columns: 1fr; } .fnav { grid-template-columns: repeat(2, minmax(0,1fr)); } .fsum { grid-template-columns: 1fr; } .heroes { margin-left: 0; width: 100%; } .hbox { flex: 1; min-width: 150px; } }
-    @media (max-width: 560px) { .hrow { grid-template-columns: 1fr 1fr; } .hn, .rar { grid-column: 1 / -1; } }
+    @media (max-width: 560px) { .hrow { grid-template-columns: 1fr 1fr; } .hn { grid-column: 1 / -1; } }
     @media (max-width: 480px) { .tb-btn svg { display: none; } .tb-btn { padding: 0 10px; } .toolbar { justify-content: center; } .ws { padding: 16px; } }
   </style>
 <link rel="preconnect" href="https://fonts.googleapis.com"><link href="https://fonts.googleapis.com/css2?family=Syne:wght@400;500;600;700;800&family=DM+Mono:wght@300;400;500&family=Orbitron:wght@500;700;900&display=swap" rel="stylesheet">
@@ -288,8 +291,6 @@
       return f.map(function (h, k) {
         var id = String(k), name = 'Hero ' + (k + 1), left = starsLeft(h[0], h[1], h[2]);
         return '<div class="hrow ' + (h[0] === 'm' ? 'mythic' : 'legend') + '"><div class="hn"><b>' + name + '</b><span>' + (left === 0 ? 'Stars maxed ✓' : fmt(left) + ' shards left') + '</span></div>' +
-          '<div class="rar" role="group" aria-label="' + name + ' rarity"><button type="button" class="' + (h[0] === 'm' ? 'on m' : '') + '" data-act="rar" data-h="' + id + '" data-r="m" aria-pressed="' + (h[0] === 'm') + '">Mythic</button>' +
-          '<button type="button" class="' + (h[0] === 'l' ? 'on l' : '') + '" data-act="rar" data-h="' + id + '" data-r="l" aria-pressed="' + (h[0] === 'l') + '">Legendary</button></div>' +
           '<div class="hc"><label>Stars</label>' + mini(id, 's', h[1], STARS, name + ' stars') + '<span class="of">/ ' + STARS + '</span></div>' +
           '<div class="hc"><label>Steps</label>' + mini(id, 't', h[2], STEPS - 1, name + ' steps toward next star') + '<span class="of">/ ' + STEPS + '</span></div>' +
           '<button class="mx" type="button" data-h="' + id + '" data-act="max"' + (left === 0 ? ' disabled' : '') + '>Max</button></div>';
