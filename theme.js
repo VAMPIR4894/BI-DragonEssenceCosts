@@ -59,3 +59,9 @@
     dock.addEventListener('mouseleave', function () { mouseX = Infinity; kick(); });
   }
 })();
+
+// ---------- Cursor glow (WebGL light trail), in the site's purple ----------
+(function () {
+  if (!window.GlowCursor || !window.matchMedia('(hover: hover) and (pointer: fine)').matches) return;
+  GlowCursor({ color: '#a259f7', secondaryColor: '#6d28d9', intensity: 1.3, trailWidth: 3, linger: 1.4, glow: 1.2, hotspot: 0.8, clickBurst: true, quality: 'medium', theme: 'dark' });
+})();
