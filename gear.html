@@ -419,6 +419,18 @@
       .res-grid { grid-template-columns: repeat(4, 1fr); }
       .sum-head b { font-size: 34px; }
     }
+      .toolbar { display: flex !important; align-items: center; gap: 8px; justify-content: stretch !important; margin: 0 0 12px !important; }
+    .tb-group { display: flex; flex: 1; min-width: 0; border-radius: 12px; overflow: hidden; background: #11152a; border: 1px solid rgba(168,85,247,.28); }
+    .tb-group .tb-btn { flex: 1; justify-content: center; }
+    .tb-btn { display: inline-flex; align-items: center; gap: 6px; height: 40px; padding: 0 10px !important; border-radius: 0 !important; background: transparent !important; color: #ddd6f3 !important; border: none !important; box-shadow: none !important; font-size: 13px !important; font-weight: 600; white-space: nowrap; transform: none !important; }
+    .tb-btn svg { width: 16px; height: 16px; color: #c084fc; flex: none; }
+    .tb-group .tb-btn + .tb-btn { border-left: 1px solid rgba(168,85,247,.2) !important; }
+    .tb-btn:hover { background: rgba(168,85,247,.16) !important; color: #fff !important; }
+    .toolbar > .tb-reset { flex: none !important; }
+    .tb-reset { border-radius: 12px !important; border: 1px solid rgba(239,68,68,.35) !important; background: rgba(239,68,68,.06) !important; }
+    .tb-reset svg { color: #f87171; }
+    .tb-reset:hover { background: rgba(239,68,68,.18) !important; border-color: rgba(239,68,68,.6) !important; }
+    @media (max-width: 480px) { .tb-btn svg { display: none; } .tb-btn { padding: 0 8px !important; } }
   </style>
 <link rel="preconnect" href="https://fonts.googleapis.com"><link href="https://fonts.googleapis.com/css2?family=Syne:wght@400;500;600;700;800&family=DM+Mono:wght@300;400;500&family=Orbitron:wght@500;700;900&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="theme.css">
@@ -435,11 +447,13 @@
         <button class="tab" role="tab" id="tab-lv" aria-controls="panel-lv" aria-selected="true">Level upgrades</button>
         <button class="tab" role="tab" id="tab-pr" aria-controls="panel-pr" aria-selected="false" tabindex="-1">Star promotions</button>
       </div>
-      <div class="toolbar">
-        <button class="secondary" id="shareBtn" type="button">Copy share link</button>
-        <button class="secondary" data-thsave="download" type="button" title="Download one save file for all calculators">Download save</button>
-        <button class="secondary" data-thsave="load" type="button" title="Load a save file you downloaded earlier">Load save</button>
-        <button class="secondary" id="resetBtn" type="button">Reset this tab</button>
+      <div class="toolbar" role="group" aria-label="Share and save">
+        <div class="tb-group">
+          <button class="tb-btn" id="shareBtn" type="button"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="18" cy="5" r="3"/><circle cx="6" cy="12" r="3"/><circle cx="18" cy="19" r="3"/><path d="M8.6 10.6l6.8-4M8.6 13.4l6.8 4"/></svg><span>Share</span></button>
+          <button class="tb-btn" data-thsave="download" type="button" title="Download one save file for all calculators"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 4v11M7 11l5 5 5-5M5 20h14"/></svg><span>Download</span></button>
+          <button class="tb-btn" data-thsave="load" type="button" title="Load a save file you downloaded earlier"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 16V5M7 9l5-5 5 5M5 20h14"/></svg><span>Load</span></button>
+        </div>
+        <button class="tb-btn tb-reset" id="resetBtn" type="button"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 12a9 9 0 1 0 3-6.7L3 8M3 3v5h5"/></svg><span>Reset</span></button>
       </div>
       <div class="panel">
         <div class="bi-card">
