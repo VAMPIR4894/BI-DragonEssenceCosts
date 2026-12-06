@@ -93,7 +93,7 @@
     .stepper input { background: rgba(255,255,255,.08) !important; width: 60px !important; }
     .ws { background: linear-gradient(180deg, rgba(var(--c), .08), #0d1020 240px) !important; border: 1px solid rgba(var(--c), .35) !important; }
     .sec.head2 { display: flex; align-items: center; gap: 10px; }
-    .hlist { display: grid; grid-template-columns: repeat(auto-fill, minmax(560px, 1fr)); gap: 10px; margin-bottom: 8px; }
+    .hlist { display: grid; grid-template-columns: repeat(auto-fill, minmax(620px, 1fr)); gap: 10px; margin-bottom: 8px; }
     .hrow { display: grid; grid-template-columns: minmax(130px, 1fr) auto auto auto; align-items: center; gap: 12px; padding: 10px 14px; border-radius: 12px; background: rgba(255,255,255,.03); border: 1px solid rgba(255,255,255,.08); }
     .hrow:hover { border-color: rgba(var(--c), .4); background: rgba(var(--c), .06); }
     .hn b { display: block; font-size: 14px; white-space: nowrap; }
@@ -107,6 +107,14 @@
     .rar button.on.l { background: rgba(250,204,21,.22) !important; color: #facc15 !important; }
     .hrow.mythic { border-left: 3px solid #fb923c; } .hrow.legend { border-left: 3px solid #facc15; }
     .hn span { font-size: 12px; color: #9a9bb8; }
+    .htr { grid-column: 1 / -1; display: flex; align-items: center; gap: 10px; flex-wrap: wrap; padding-top: 8px; border-top: 1px dashed rgba(255,255,255,.1); }
+    .htr > label { font-size: 10px; letter-spacing: .08em; text-transform: uppercase; color: var(--ch); }
+    .tc { display: inline-flex; align-items: center; gap: 4px; }
+    .htr.off { opacity: .6; }
+    .tc b { font-size: 12px; margin-left: 2px; color: #fff; min-width: 18px; display: inline-block; }
+    .htr .of.nx { margin-left: 4px; color: var(--ch); }
+    .tc em { font-style: normal; font-size: 11px; color: #b9bad3; }
+    .htr .of { font-size: 11px; color: #9a9bb8; margin-left: auto; }
     .hc { display: flex; align-items: center; gap: 6px; }
     .hc label { font-size: 10px; letter-spacing: .08em; text-transform: uppercase; color: var(--ch); }
     .hc .of { font-size: 12px; color: #9a9bb8; }
@@ -158,9 +166,10 @@
       l: [1, 1, 2, 2, 4, 6, 4, 4, 8, 8, 16, 4, 8, 16, 16]        // Legendary (total 500)
     };
     var STARS = 15, STEPS = 5;
-    var TRAITS_SHARDS = 4 * 29 * 10;                               // 1,160 per hero (4 traits x 29 levels)
+    var TRAIT_LV = 30, TRAIT_STEP = 10;                            // each of the 4 traits: level 1 -> 30 = 29 upgrades at 10 shards
+    var TRAIT_UNLOCK = [200, 500, 1000, 2000];                     // diamonds to unlock trait 1..4 (level 0 = locked)
     var CONVERT = { shards: 350, soul: 9 };                        // Legendary -> Mythic conversion
-    var HERO = { uw: 1185, diamonds: 3700, books: 5 * 25000 };     // per hero, any rarity
+    var HERO = { uw: 1185, books: 5 * 25000 };     // per hero, any rarity
     var GEAR = { count: 4, gold: 750 + 6000, runes: 195000 + 500000, leg: 50, myth: 10 };
     var DEFAULTS = [[4, 2], [6, 0], [5, 1]];                       // [mythic, legendary] per faction
     var MAXH = 6;                                                  // heroes per faction (constant)
@@ -190,16 +199,36 @@
     // ---- State: per faction a list of heroes [rarity 'm'|'l', stars, steps]. Rarity can change per hero. ----
     function freshFaction(i) {
       var f = [], k;
-      for (k = 0; k < DEFAULTS[i][0]; k++) f.push(['m', 0, 0]);
-      for (k = 0; k < DEFAULTS[i][1]; k++) f.push(['l', 0, 0]);
+      for (k = 0; k < DEFAULTS[i][0]; k++) f.push(['m', 0, 0, [0, 0, 0, 0]]);
+      for (k = 0; k < DEFAULTS[i][1]; k++) f.push(['l', 0, 0, [0, 0, 0, 0]]);
       return f;
     }
     var state = { tab: 'f0', f: [0, 1, 2].map(freshFaction) };
 
+    // Traits go in a fixed order: T1 to level 5, then T2, T3, T4 to 5, then T1 to 10, T2 ... up to 30.
+    // That makes progress a single number: n = trait levels gained so far (0..120). The four levels follow from n.
+    var TRAIT_MAXN = 4 * TRAIT_LV;
+    function traitsFromN(n) {
+      var tr = [0, 0, 0, 0];
+      n = clamp(n, 0, TRAIT_MAXN);
+      for (var b = 0; b < TRAIT_LV / 5 && n > 0; b++) {
+        for (var k = 0; k < 4 && n > 0; k++) { var take = Math.min(5, n); tr[k] += take; n -= take; }
+      }
+      return tr;
+    }
+    var traitN = function (tr) { return sum(tr); };
+    function nextTrait(tr) {                                       // which trait the next level goes to
+      var n = traitN(tr); if (n >= TRAIT_MAXN) return null;
+      var chunk = Math.floor(n / 5), k = chunk % 4;
+      return { k: k, to: tr[k] + 1 };
+    }
+
     function cleanHero(h, rar) {
       var r = (h && h[0] === 'l') || rar === 'l' ? 'l' : 'm';
       var s = clamp(parseInt(h && h[1], 10) || 0, 0, STARS), t = clamp(parseInt(h && h[2], 10) || 0, 0, STEPS - 1);
-      return [r, s, s >= STARS ? 0 : t];
+      var tr = [0, 1, 2, 3].map(function (k) { return clamp(parseInt(h && h[3] && h[3][k], 10) || 0, 0, TRAIT_LV); });
+      tr = s >= STARS ? traitsFromN(sum(tr)) : [0, 0, 0, 0];             // traits only open once the hero's stars are maxed
+      return [r, s, s >= STARS ? 0 : t, tr];
     }
     function sanitize(src) {
       var out = { tab: 'f0', f: [0, 1, 2].map(freshFaction) };
@@ -214,12 +243,12 @@
           out.f[i] = list.slice(0, MAXH);
         } else if (Array.isArray(src.h) && Array.isArray(src.h[i])) {            // oldest format: counts only
           var l2 = [], nm = clamp(parseInt(src.h[i][0], 10) || 0, 0, MAXH), nl = clamp(parseInt(src.h[i][1], 10) || 0, 0, MAXH);
-          for (var k = 0; k < nm; k++) l2.push(['m', 0, 0]);
-          for (k = 0; k < nl; k++) l2.push(['l', 0, 0]);
+          for (var k = 0; k < nm; k++) l2.push(['m', 0, 0, [0, 0, 0, 0]]);
+          for (k = 0; k < nl; k++) l2.push(['l', 0, 0, [0, 0, 0, 0]]);
           out.f[i] = l2.slice(0, MAXH);
         }
       }
-      out.f = out.f.map(function (l, i) { l = l.slice(0, MAXH); if (!l.length) return freshFaction(i); while (l.length < MAXH) l.push(['l', 0, 0]); return l; });
+      out.f = out.f.map(function (l, i) { l = l.slice(0, MAXH); if (!l.length) return freshFaction(i); while (l.length < MAXH) l.push(['l', 0, 0, [0, 0, 0, 0]]); return l; });
       return out;
     }
     function save() { try { localStorage.setItem(KEY, JSON.stringify(state)); } catch (e) {} }
@@ -233,12 +262,18 @@
     }
 
     // ---- Calculation ----
+    // trait shards still needed for one trait at `lv` (0 = locked: unlock first, then 29 upgrades from level 1)
+    var traitShards = function (lv) { return (TRAIT_LV - Math.max(lv, 1)) * TRAIT_STEP; };
+    function heroTraits(h) {
+      return { shards: sum(h[3].map(traitShards)), diamonds: sum(h[3].map(function (lv, k) { return lv === 0 ? TRAIT_UNLOCK[k] : 0; })) };
+    }
     function cost(f) {
       var n = f.length, nl = f.filter(function (h) { return h[0] === 'l'; }).length;
       var stars = sum(f.map(function (h) { return starsLeft(h[0], h[1], h[2]); }));
+      var tr = f.map(heroTraits);
       return {
-        shards: stars + nl * CONVERT.shards + n * TRAITS_SHARDS, soul: nl * CONVERT.soul,
-        uw: n * HERO.uw, diamonds: n * HERO.diamonds, books: n * HERO.books,
+        shards: stars + nl * CONVERT.shards + sum(tr.map(function (x) { return x.shards; })), soul: nl * CONVERT.soul,
+        uw: n * HERO.uw, diamonds: sum(tr.map(function (x) { return x.diamonds; })), books: n * HERO.books,
         gold: n * GEAR.count * GEAR.gold, runes: n * GEAR.count * GEAR.runes,
         leg: n * GEAR.count * GEAR.leg, myth: n * GEAR.count * GEAR.myth, _stars: stars
       };
@@ -293,7 +328,14 @@
         return '<div class="hrow ' + (h[0] === 'm' ? 'mythic' : 'legend') + '"><div class="hn"><b>' + name + '</b><span>' + (left === 0 ? 'Stars maxed ✓' : fmt(left) + ' shards left') + '</span></div>' +
           '<div class="hc"><label>Stars</label>' + mini(id, 's', h[1], STARS, name + ' stars') + '<span class="of">/ ' + STARS + '</span></div>' +
           '<div class="hc"><label>Steps</label>' + mini(id, 't', h[2], STEPS - 1, name + ' steps toward next star') + '<span class="of">/ ' + STEPS + '</span></div>' +
-          '<button class="mx" type="button" data-h="' + id + '" data-act="max"' + (left === 0 ? ' disabled' : '') + '>Max</button></div>';
+          '<button class="mx" type="button" data-h="' + id + '" data-act="max"' + (left === 0 ? ' disabled' : '') + '>Max</button>' +
+          '<div class="htr' + (h[1] < STARS ? ' off' : '') + '"><label>Traits</label>' +
+            (h[1] < STARS ? '<span class="of">Max the stars first to unlock traits</span>' :
+              mini(id, 'x', traitN(h[3]), TRAIT_MAXN, name + ' trait levels done') + '<span class="of">/ ' + TRAIT_MAXN + ' levels</span>' +
+              h[3].map(function (lv, k) { return '<span class="tc"><em>T' + (k + 1) + '</em><b>' + (lv === 0 ? '🔒' : lv) + '</b></span>'; }).join('') +
+              '<span class="of nx">' + (function () { var nx = nextTrait(h[3]); return nx ? 'Next: T' + (nx.k + 1) + (h[3][nx.k] === 0 ? ' unlock' : ' → ' + nx.to) : 'All traits maxed ✓'; })() + '</span>' +
+              '<button class="mx" type="button" data-h="' + id + '" data-act="maxtr"' + (traitN(h[3]) >= TRAIT_MAXN ? ' disabled' : '') + '>Max</button>') +
+          '</div></div>';
       }).join('') || '<p class="note">No heroes.</p>';
     }
     function tierText(r) {
@@ -327,9 +369,9 @@
         html = '<div class="ws ' + fa.cls + '"><div class="ws-head"><img src="' + fa.icon + '" alt=""><div><h2>' + fa.name + '</h2><div class="sub">' + n + ' heroes · ' + n * GEAR.count + ' gear pieces</div></div>' +
           '<div class="heroes">' + stepperBox('m', 'Mythic heroes', countR(f, 'm')) + stepperBox('l', 'Legendary heroes', countR(f, 'l')) + '</div></div>' +
           '<div class="sec">Still needed</div>' + tiles(c) +
-          '<div class="sec head2">Hero stars <button class="mx" type="button" data-act="maxall">Max all stars</button><button class="mx ghost" type="button" data-act="clearall">Clear stars</button></div>' +
+          '<div class="sec head2">Heroes <button class="mx" type="button" data-act="maxall">Max all stars</button><button class="mx ghost" type="button" data-act="clearall">Clear stars</button><button class="mx" type="button" data-act="maxtrall" title="Only heroes with maxed stars">Max all traits</button><button class="mx ghost" type="button" data-act="cleartrall">Clear traits</button></div>' +
           '<div class="hlist">' + heroRows(f) + '</div>' +
-          '<p class="note">15 stars in 3 tiers of 5. Each star is 5 steps; “Steps” is how many you have done toward the next star. Shards below include stars, Legendary→Mythic conversion and traits.</p>' +
+          '<p class="note">15 stars in 3 tiers of 5. Each star is 5 steps; “Steps” is how many you have done toward the next star. Traits open once the stars of a hero are maxed, then go in a fixed order: T1 to level 5, then T2, T3 and T4 to 5, then back to T1 up to 10, and so on to 30. Just enter how many trait levels are done. Shards include stars, Legendary→Mythic conversion and trait upgrades.</p>' +
           '<div class="sec">Cost per hero</div><div class="cards">' +
           '<div class="card"><h3>⭐ Mythic stars</h3>' + rowsHtml(tierText('m').concat([['Total', fmt(STAR_TOTAL.m) + ' shards', 1]])) + '</div>' +
           '<div class="card"><h3>🌟 Legendary stars</h3>' + rowsHtml(tierText('l').concat([['Total', fmt(STAR_TOTAL.l) + ' shards', 1]])) + '</div>' +
@@ -337,7 +379,7 @@
           '<div class="card"><h3>🛡️ Gear (4 per hero)</h3>' + rowsHtml([['Upgrade', '750 Gold Ingots + 195,000 Runes'], ['Promotion', '6,000 Gold Ingots + 500,000 Runes'], ['Promotion stones', '50 Legendary + 10 Mythical'], ['Total per gear', '6,750 Gold + 695,000 Runes', 1]]) + '</div>' +
           '<div class="card"><h3>📚 Skills</h3>' + rowsHtml([['Skills per hero', '5'], ['Cost per skill', '25,000 Skill Books'], ['Total per hero', '125,000 Skill Books', 1]]) + '</div>' +
           '<div class="card"><h3>💎 Trait unlock</h3>' + rowsHtml([['Trait 1', '200 diamonds'], ['Trait 2', '500 diamonds'], ['Trait 3', '1,000 diamonds'], ['Trait 4', '2,000 diamonds'], ['Total per hero', '3,700 diamonds', 1]]) + '</div>' +
-          '<div class="card"><h3>🧬 Trait levels</h3>' + rowsHtml([['4 traits × 29 levels', '1,160 shards', 1]]) + '</div>' +
+          '<div class="card"><h3>🧬 Trait levels</h3>' + rowsHtml([['Each trait: 29 upgrades × 10', '290 shards', 1]]) + '</div>' +
           '<div class="card"><h3>⚔️ Unique weapon</h3>' + rowsHtml([['UW max level', '1,185 UW shards'], ['Total per hero', '1,185 UW shards', 1]]) + '</div>' +
           '</div></div>';
       }
@@ -359,7 +401,8 @@
     function setHero(id, field, v) {
       var f = activeF(); if (!f) return;
       var h = f[Number(id)]; if (!h) return;
-      if (field === 's') { h[1] = clamp(parseInt(v, 10) || 0, 0, STARS); if (h[1] >= STARS) h[2] = 0; }
+      if (field === 'x') { if (h[1] >= STARS) h[3] = traitsFromN(parseInt(v, 10) || 0); save(); render(); return; }
+      if (field === 's') { h[1] = clamp(parseInt(v, 10) || 0, 0, STARS); if (h[1] >= STARS) h[2] = 0; else h[3] = [0, 0, 0, 0]; }
       else h[2] = h[1] >= STARS ? 0 : clamp(parseInt(v, 10) || 0, 0, STEPS - 1);
       save(); render();
     }
@@ -370,12 +413,16 @@
       if (b.dataset.h && b.dataset.field) {
         var h = f[Number(b.dataset.h)];
         focusId = b.dataset.h + '-' + b.dataset.field;
-        setHero(b.dataset.h, b.dataset.field, h[b.dataset.field === 's' ? 1 : 2] + Number(b.dataset.d)); return;
+        var cur = b.dataset.field === 'x' ? traitN(h[3]) : h[b.dataset.field === 's' ? 1 : 2];
+        setHero(b.dataset.h, b.dataset.field, cur + Number(b.dataset.d)); return;
       }
       if (b.dataset.act === 'rar') { f[Number(b.dataset.h)][0] = b.dataset.r; save(); render(); return; }
       if (b.dataset.act === 'max' && b.dataset.h) { var hh = f[Number(b.dataset.h)]; hh[1] = STARS; hh[2] = 0; save(); render(); return; }
+      if (b.dataset.act === 'maxtr') { f[Number(b.dataset.h)][3] = traitsFromN(TRAIT_MAXN); save(); render(); return; }
+      if (b.dataset.act === 'maxtrall') { f.forEach(function (h) { if (h[1] >= STARS) h[3] = traitsFromN(TRAIT_MAXN); }); save(); render(); return; }
+      if (b.dataset.act === 'cleartrall') { f.forEach(function (h) { h[3] = [0, 0, 0, 0]; }); save(); render(); return; }
       if (b.dataset.act === 'maxall') { f.forEach(function (h) { h[1] = STARS; h[2] = 0; }); save(); render(); return; }
-      if (b.dataset.act === 'clearall') { f.forEach(function (h) { h[1] = 0; h[2] = 0; }); save(); render(); }
+      if (b.dataset.act === 'clearall') { f.forEach(function (h) { h[1] = 0; h[2] = 0; h[3] = [0, 0, 0, 0]; }); save(); render(); }
     });
     ws.addEventListener('change', function (e) {
       var el = e.target;
