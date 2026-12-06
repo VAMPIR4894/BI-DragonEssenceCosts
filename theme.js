@@ -1,0 +1,61 @@
+// Floating purple particles (same effect as the drive-uploader app, in shades of purple)
+(function () {
+  var el = document.createElement('div');
+  el.id = 'bg-particles';
+  var colors = ['#a259f7', '#c084fc', '#7c3aed', '#d8b4fe', '#9333ea'];
+  var n = window.innerWidth < 600 ? 40 : 80, html = '';
+  for (var i = 0; i < n; i++) {
+    var w = (2 + Math.random() * 3).toFixed(1);
+    html += '<i style="left:' + (Math.random() * 100).toFixed(1) + '%;top:' + (Math.random() * 100).toFixed(1) + '%;width:' + w + 'px;height:' + w +
+      'px;background:' + colors[i % colors.length] + ';opacity:' + (0.1 + Math.random() * 0.35).toFixed(2) +
+      ';animation-delay:' + (Math.random() * 8).toFixed(1) + 's;animation-duration:' + (6 + Math.random() * 8).toFixed(1) + 's"></i>';
+  }
+  el.innerHTML = html;
+  document.body.insertBefore(el, document.body.firstChild);
+})();
+
+// ---------- Bottom dock (macOS-style, magnifies icons near the cursor) ----------
+(function () {
+  // Add new calculators here and they appear in the dock on every page.
+  var svg = function (p) { return '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">' + p + '</svg>'; };
+  var ICONS = {
+    home: svg('<path d="M15 21v-8a1 1 0 0 0-1-1h-4a1 1 0 0 0-1 1v8"/><path d="M3 10a2 2 0 0 1 .709-1.528l7-5.999a2 2 0 0 1 2.582 0l7 5.999A2 2 0 0 1 21 10v9a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/>'),
+    institute: svg('<line x1="3" x2="21" y1="22" y2="22"/><line x1="6" x2="6" y1="18" y2="11"/><line x1="10" x2="10" y1="18" y2="11"/><line x1="14" x2="14" y1="18" y2="11"/><line x1="18" x2="18" y1="18" y2="11"/><polygon points="12 2 20 7 4 7"/>'),
+    sword: svg('<polyline points="14.5 17.5 3 6 3 3 6 3 17.5 14.5"/><line x1="13" x2="19" y1="19" y2="13"/><line x1="16" x2="20" y1="16" y2="20"/><line x1="19" x2="21" y1="21" y2="19"/>')
+  };
+  var ITEMS = [
+    { href: './', file: 'index.html', label: 'Home', icon: ICONS.home },
+    { href: 'bi.html', file: 'bi.html', label: 'Brilliance Institute', icon: ICONS.institute },
+    { href: 'gear.html', file: 'gear.html', label: 'Legendary Gear', icon: ICONS.sword }
+  ];
+  var SIZE = 44, MAG = 68, DIST = 140;
+  var here = location.pathname.split('/').pop() || 'index.html';
+  var dock = document.createElement('nav');
+  dock.className = 'dock'; dock.setAttribute('aria-label', 'Calculators');
+  dock.innerHTML = ITEMS.map(function (it) {
+    var cur = it.file === here ? ' aria-current="page"' : '';
+    return '<a class="dock-icon" href="' + it.href + '"' + cur + ' aria-label="' + it.label + '"><span class="ico">' + it.icon + '</span><span class="tip">' + it.label + '</span></a>';
+  }).join('');
+  document.body.appendChild(dock);
+
+  var icons = [].slice.call(dock.querySelectorAll('.dock-icon'));
+  var cur = icons.map(function () { return SIZE; }), mouseX = Infinity, running = false;
+  function set(i, px) { icons[i].style.width = px + 'px'; icons[i].style.height = px + 'px'; icons[i].firstChild.style.fontSize = px * 0.5 + 'px'; }
+  icons.forEach(function (_, i) { set(i, SIZE); });
+  function tick() {
+    var moving = false;
+    icons.forEach(function (el, i) {
+      var b = el.getBoundingClientRect(), d = mouseX - (b.left + b.width / 2);
+      var target = Math.abs(d) < DIST ? SIZE + (MAG - SIZE) * (1 - Math.abs(d) / DIST) : SIZE;
+      cur[i] += (target - cur[i]) * 0.25;                       // smooth, spring-like follow
+      if (Math.abs(target - cur[i]) > 0.3) moving = true; else cur[i] = target;
+      set(i, cur[i]);
+    });
+    if (moving) requestAnimationFrame(tick); else running = false;
+  }
+  function kick() { if (!running) { running = true; requestAnimationFrame(tick); } }
+  if (window.matchMedia('(hover: hover)').matches && !window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
+    dock.addEventListener('mousemove', function (e) { mouseX = e.clientX; kick(); });
+    dock.addEventListener('mouseleave', function () { mouseX = Infinity; kick(); });
+  }
+})();

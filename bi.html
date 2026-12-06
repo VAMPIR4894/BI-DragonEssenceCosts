@@ -1,0 +1,996 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>Brilliance Institute — DE Calculator</title>
+  <style>
+    * { margin: 0; padding: 0; box-sizing: border-box; }
+
+    body {
+      font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+      background: #000000;
+      color: #ffffff;
+      min-height: 100vh;
+      padding: 15px;
+      line-height: 1.6;
+      overflow-x: hidden;
+    }
+
+    .container { width: 100%; max-width: 980px; margin: 0 auto; padding: 0 15px; }
+
+    h1 {
+      text-align: center;
+      margin-bottom: 20px;
+      font-size: 2.0rem;
+      font-weight: 700;
+      background: linear-gradient(45deg, var(--accent), var(--accent-2), var(--accent));
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      background-clip: text;
+      position: relative;
+    }
+
+    h1::after {
+      content: '';
+      position: absolute;
+      bottom: -10px;
+      left: 50%;
+      transform: translateX(-50%);
+      width: 100px;
+      height: 3px;
+      background: linear-gradient(90deg, transparent, var(--accent), transparent);
+    }
+
+    .small { text-align: center; font-size: 16px; color: #9a8fb5; margin-bottom: 10px; line-height: 1.6; }
+
+    .about { max-width: 720px; margin: 0 auto 18px; text-align: center; }
+    .about summary { cursor: pointer; color: var(--accent); font-size: 14px; list-style: none; display: inline-block; }
+    .about summary::-webkit-details-marker { display: none; }
+    .about summary::after { content: ' ▾'; }
+    .about[open] summary::after { content: ' ▴'; }
+    .about p { margin-top: 8px; color: #9a8fb5; font-size: 14px; text-align: left; }
+
+    /* ---------- Tabs + toolbar ---------- */
+    .tabs { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-bottom: 12px; }
+    .tab {
+      padding: 16px 14px;
+      font-size: 17px;
+      background: rgba(162, 89, 247, 0.08);
+      color: var(--accent);
+      border: 2px solid rgba(162, 89, 247, 0.5);
+      box-shadow: none;
+      text-shadow: none;
+    }
+    .tab:hover { background: rgba(162, 89, 247, 0.18); border-color: var(--accent); transform: none; box-shadow: none; }
+    .tab[aria-selected="true"] { background: linear-gradient(135deg, var(--accent), var(--accent-2)); color: #000; border-color: var(--accent); }
+
+    .toolbar { display: flex; justify-content: flex-end; gap: 10px; margin-bottom: 12px; }
+    .toolbar button { padding: 8px 14px; font-size: 13px; }
+
+    /* ---------- Panel ---------- */
+    .panel {
+      background: #000000;
+      border: 1px solid rgba(162, 89, 247, 0.25);
+      border-radius: 20px;
+      padding: 18px;
+      position: relative;
+      animation: glow 3s ease-in-out infinite;
+    }
+
+    @keyframes glow {
+      0%, 100% { box-shadow: 0 0 30px rgba(162, 89, 247, 0.18); }
+      50% { box-shadow: 0 0 40px rgba(162, 89, 247, 0.3); }
+    }
+
+    label { display: block; font-weight: 600; color: var(--accent); font-size: 14px; }
+
+    .bi-card {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 15px;
+      padding: 12px 14px;
+      border: 1px solid rgba(162, 89, 247, 0.3);
+      border-radius: 14px;
+      background: rgba(162, 89, 247, 0.05);
+      margin-bottom: 8px;
+    }
+    .bi-card .hint { font-size: 12px; color: #9a8fb5; font-weight: 400; }
+
+    input[type=number] {
+      width: 100%;
+      padding: 10px;
+      border-radius: 8px;
+      border: 1px solid rgba(255, 255, 255, 0.2);
+      background: rgba(255, 255, 255, 0.1);
+      color: #ffffff;
+      font-size: 14px;
+    }
+    input[type=number]::-webkit-outer-spin-button,
+    input[type=number]::-webkit-inner-spin-button { -webkit-appearance: none; margin: 0; }
+    input[type=number] { -moz-appearance: textfield; text-align: center; }
+    input[type=number]:focus { outline: none; border-color: var(--accent); box-shadow: 0 0 0 2px rgba(162, 89, 247, 0.2); }
+    input[type=number]:disabled { opacity: 0.4; }
+
+    .stepper { display: flex; align-items: center; gap: 6px; }
+    .stepper input[type=number] { width: 58px; padding: 8px 4px; }
+    .stepper .of { color: #9a8fb5; font-size: 13px; min-width: 28px; }
+
+    .number-btn {
+      width: 32px;
+      height: 32px;
+      padding: 0;
+      border: none;
+      border-radius: 8px;
+      color: white;
+      font-weight: bold;
+      font-size: 17px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      line-height: 1;
+      box-shadow: none;
+      text-shadow: none;
+    }
+    .number-btn:hover { transform: scale(1.1); box-shadow: 0 2px 8px rgba(0, 0, 0, 0.3); }
+    .number-btn:active { transform: scale(0.95); }
+    .number-btn.minus { background: linear-gradient(135deg, #ff4444, #cc3333); }
+    .number-btn.minus:hover { background: linear-gradient(135deg, #ff5555, #dd4444); }
+    .number-btn.plus { background: linear-gradient(135deg, #44ff44, #33cc33); }
+    .number-btn.plus:hover { background: linear-gradient(135deg, #55ff55, #44dd44); }
+    .number-btn:disabled { opacity: 0.3; cursor: default; transform: none; }
+
+    .max-btn {
+      padding: 6px 12px;
+      font-size: 12px;
+      text-transform: uppercase;
+      border-radius: 8px;
+      background: linear-gradient(135deg, #8b3dff, #5b21b6);
+      color: #fff;
+      box-shadow: none;
+      text-shadow: none;
+    }
+    .max-btn:hover { background: linear-gradient(135deg, #a259f7, #6d28d9); transform: none; box-shadow: none; }
+    .max-btn:disabled { opacity: 0.3; cursor: default; }
+
+    /* ---------- Research rows ---------- */
+    .grp {
+      margin: 18px 0 4px;
+      color: var(--accent);
+      font-size: 12px;
+      text-transform: uppercase;
+      letter-spacing: 0.6px;
+      padding-bottom: 4px;
+      border-bottom: 1px solid rgba(162, 89, 247, 0.25);
+    }
+    .grp small { color: #9a8fb5; text-transform: none; letter-spacing: 0; }
+
+    .rrow {
+      display: grid;
+      grid-template-columns: 1fr auto auto;
+      align-items: center;
+      gap: 12px;
+      padding: 8px 6px;
+      border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+    }
+    .rrow .n { display: block; font-size: 15px; }
+    .rrow .meta { display: block; font-size: 12px; color: #9a8fb5; min-height: 1em; }
+    .rrow .meta.ok { color: #c4b5fd; }
+    .rrow .meta.warn { color: #fda4af; }
+    .rrow.locked .n { opacity: 0.45; }
+
+    /* ---------- Faction cards (Tier 2) ---------- */
+    .faction-card {
+      margin-top: 14px;
+      border-radius: 16px;
+      background: linear-gradient(135deg, rgba(var(--f), 0.16), rgba(0, 0, 0, 0.55));
+      border: 2px solid rgba(var(--f), 0.7);
+      box-shadow: 0 0 24px rgba(var(--f), 0.25), inset 0 1px 0 rgba(255, 255, 255, 0.06);
+      overflow: hidden;
+    }
+    .faction-card.league { --f: 59, 130, 246; --fl: #93c5fd; }
+    .faction-card.horde  { --f: 239, 68, 68;  --fl: #fca5a5; }
+    .faction-card.nature { --f: 34, 197, 94;  --fl: #86efac; }
+
+    .faction-head {
+      width: 100%;
+      display: grid;
+      grid-template-columns: auto 1fr auto;
+      align-items: center;
+      gap: 14px;
+      padding: 14px 16px;
+      background: transparent;
+      color: var(--fl);
+      border-radius: 0;
+      box-shadow: none;
+      text-shadow: none;
+      text-align: left;
+      font-size: 16px;
+    }
+    .faction-head:hover { background: rgba(var(--f), 0.1); transform: none; box-shadow: none; }
+    .faction-head .fname { font-size: 20px; letter-spacing: 1px; text-transform: uppercase; font-weight: 700; }
+    .faction-head .fstat { font-size: 13px; color: #e6dcf7; font-weight: 500; text-align: right; }
+    .faction-head .mini { height: 8px; border-radius: 4px; background: rgba(255, 255, 255, 0.12); overflow: hidden; }
+    .faction-head .mini > div { height: 100%; background: rgb(var(--f)); width: 0; transition: width 0.25s; }
+    .faction-head .chev::after { content: '▾'; }
+    .faction-head[aria-expanded="true"] .chev::after { content: '▴'; }
+
+    .faction-body { padding: 0 16px 16px; }
+    .faction-body[hidden] { display: none; }
+    .faction-actions { display: flex; flex-wrap: wrap; gap: 8px; margin: 10px 0 0; }
+    .faction-actions button { padding: 8px 12px; font-size: 13px; }
+
+    button.secondary {
+      background: rgba(10, 10, 10, 0.8);
+      color: #ffffff;
+      border: 2px solid rgba(255, 255, 255, 0.2);
+      box-shadow: none;
+    }
+    button.secondary:hover { background: rgba(30, 30, 30, 0.9); border-color: rgba(255, 255, 255, 0.35); box-shadow: none; }
+
+    button {
+      padding: 12px 20px;
+      border-radius: 12px;
+      border: none;
+      background: linear-gradient(135deg, var(--accent), var(--accent-2));
+      color: #000000;
+      cursor: pointer;
+      font-weight: 600;
+      font-size: 14px;
+      transition: all 0.2s ease;
+      font-family: inherit;
+    }
+    button:hover { transform: translateY(-2px); background: linear-gradient(135deg, var(--accent-3), var(--accent)); }
+    button:focus-visible, input:focus-visible, summary:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+
+    /* ---------- Sticky summary ---------- */
+    .summary {
+      position: sticky;
+      bottom: 10px;
+      z-index: 50;
+      margin-top: 18px;
+      padding: 14px 18px;
+      background: rgba(0, 0, 0, 0.94);
+      border: 1px solid rgba(162, 89, 247, 0.6);
+      border-radius: 16px;
+      box-shadow: 0 0 30px rgba(162, 89, 247, 0.25);
+      -webkit-backdrop-filter: blur(10px);
+      backdrop-filter: blur(10px);
+    }
+    .sum-head { font-size: 20px; color: #fff; }
+    .sum-head b { color: var(--accent); font-size: 26px; }
+    .sum-sub { font-size: 13px; color: #cdbfe8; margin-top: 2px; }
+    .sum-row { display: flex; align-items: center; gap: 12px; margin-top: 10px; }
+    .sum-bar { position: relative; flex: 1; height: 12px; border-radius: 6px; background: rgba(255, 255, 255, 0.12); }
+    .sum-bar .fill { height: 100%; border-radius: 6px; background: linear-gradient(90deg, var(--accent-2), var(--accent)); width: 0; transition: width 0.25s; }
+    .sum-bar .mark { position: absolute; top: -5px; bottom: -5px; width: 2px; background: #fff; }
+    .sum-bar .mark span { position: absolute; top: -18px; left: 50%; transform: translateX(-50%); font-size: 11px; color: #fff; }
+    .sum-pct { min-width: 54px; text-align: right; font-weight: 700; color: var(--accent); }
+    .summary.done { border-color: #c4b5fd; box-shadow: 0 0 30px rgba(196, 181, 253, 0.3); }
+    .summary.done .sum-head b { color: #c4b5fd; }
+
+    /* ---------- Breakdown ---------- */
+    details.breakdown { margin-top: 22px; }
+    details.breakdown > summary { cursor: pointer; color: var(--accent); font-weight: 600; padding: 8px 0; }
+    .bd-body { margin-top: 10px; font-size: 14px; }
+    .bd-body h4 { color: var(--accent); margin: 16px 0 6px; font-size: 14px; }
+    table { width: 100%; border-collapse: collapse; font-size: 13px; background: rgba(255, 255, 255, 0.03); border-radius: 12px; overflow: hidden; }
+    th, td { border: 1px solid rgba(255, 255, 255, 0.15); padding: 6px; text-align: center; }
+    th { background: rgba(162, 89, 247, 0.07); color: var(--accent); font-weight: 600; font-size: 12px; text-transform: uppercase; letter-spacing: 0.5px; }
+    td:first-child, .text-left { text-align: left; }
+    .totals-section { margin-top: 10px; padding: 12px; background: rgba(162, 89, 247, 0.05); border-radius: 6px; }
+    .totals-section strong { color: var(--accent); }
+    .steps { margin: 6px 0 0 20px; color: #e6dcf7; }
+    .steps li { margin: 2px 0; }
+    .note { font-size: 13px; color: #9a8fb5; margin-top: 8px; }
+
+    /* ---------- Toast ---------- */
+    .toast {
+      position: fixed;
+      left: 50%;
+      bottom: 24px;
+      transform: translateX(-50%);
+      z-index: 200;
+      display: none;
+      align-items: center;
+      gap: 14px;
+      padding: 12px 16px;
+      background: #111;
+      border: 1px solid rgba(162, 89, 247, 0.6);
+      border-radius: 12px;
+      box-shadow: 0 8px 30px rgba(0, 0, 0, 0.6);
+      font-size: 14px;
+    }
+    .toast.show { display: flex; }
+    .toast button { padding: 6px 12px; font-size: 13px; }
+
+    .credit {
+      position: absolute;
+      top: 15px;
+      right: 20px;
+      background: rgba(10, 10, 10, 0.9);
+      border: 1px solid rgba(162, 89, 247, 0.6);
+      border-radius: 20px;
+      padding: 8px 16px;
+      font-size: 0.9rem;
+      font-weight: 500;
+      opacity: 0.85;
+      z-index: 10;
+      box-shadow: 0 4px 15px rgba(124, 58, 237, 0.3), 0 0 20px rgba(162, 89, 247, 0.2);
+    }
+    .credit-text {
+      background: linear-gradient(45deg, var(--accent), var(--accent-2), var(--accent));
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      background-clip: text;
+      display: flex;
+      align-items: center;
+      gap: 0.5rem;
+      font-weight: 600;
+    }
+
+    .footer {
+      margin: 30px 0 10px;
+      padding: 20px;
+      background: rgba(10, 10, 10, 0.85);
+      border-radius: 8px;
+      border: 1px solid rgba(162, 89, 247, 0.35);
+      text-align: center;
+      font-size: 0.9em;
+      color: #b9a3e6;
+    }
+
+    /* ---------- Layout: single column on phones, side panel on wide screens ---------- */
+    .side { display: contents; }
+    .grp-wrap { break-inside: avoid; }
+
+    @media (min-width: 1100px) {
+      .container { max-width: 1360px; }
+      .layout { display: grid; grid-template-columns: minmax(0, 1fr) 360px; gap: 20px; align-items: start; }
+      .side {
+        display: flex;
+        flex-direction: column;
+        gap: 14px;
+        position: sticky;
+        top: 14px;
+        max-height: calc(100vh - 28px);
+        overflow-y: auto;
+        padding-right: 2px;
+      }
+      .summary { position: static; margin-top: 0; }
+      .sum-head b { font-size: 30px; }
+      details.breakdown {
+        margin-top: 0;
+        padding: 12px 14px;
+        background: #000;
+        border: 1px solid rgba(162, 89, 247, 0.25);
+        border-radius: 16px;
+      }
+      .side table { font-size: 12px; }
+      .side th, .side td { padding: 5px 4px; }
+      .side::-webkit-scrollbar { width: 6px; }
+      .side::-webkit-scrollbar-thumb { background: rgba(162, 89, 247, 0.4); border-radius: 3px; }
+      .toolbar { margin-top: -4px; }
+      .tab { padding: 14px 12px; }
+    }
+
+    @media (min-width: 1200px) {
+      .rows { display: grid; grid-template-columns: 1fr 1fr; column-gap: 32px; align-items: start; }
+      .grp-wrap .grp { margin-top: 0; padding-top: 14px; }
+      .stepper input[type=number] { width: 54px; }
+      .stepper { gap: 5px; }
+      .number-btn { width: 30px; height: 30px; }
+    }
+
+    /* ---------- Responsive ---------- */
+    @media (max-width: 1024px) {
+      .credit { position: static; display: block; width: fit-content; margin: 10px auto 16px; }
+    }
+
+    @media (max-width: 600px) {
+      body { padding: 8px; }
+      .container { padding: 0 2px; }
+      h1 { font-size: 1.45rem; margin-bottom: 14px; }
+      .panel { padding: 12px; border-radius: 14px; }
+      .tab { font-size: 14px; padding: 14px 8px; }
+      .toolbar { justify-content: stretch; }
+      .toolbar button { flex: 1; }
+      .bi-card { flex-direction: column; align-items: stretch; text-align: center; }
+      .bi-card .stepper { justify-content: center; }
+      .rrow { grid-template-columns: 1fr auto; grid-template-areas: "name name" "stepper max"; row-gap: 6px; }
+      .rrow .rname { grid-area: name; }
+      .rrow .stepper { grid-area: stepper; }
+      .rrow .max-btn { grid-area: max; }
+      .number-btn { width: 38px; height: 38px; }
+      .stepper input[type=number] { width: 64px; padding: 10px 4px; font-size: 16px; }
+      .max-btn { padding: 10px 14px; }
+      .faction-head { grid-template-columns: 1fr auto; row-gap: 6px; }
+      .faction-head .mini { grid-column: 1 / -1; order: 3; }
+      .small { font-size: 13px; margin-bottom: 4px; }
+      .about { margin-bottom: 12px; }
+      .tab { padding: 12px 6px; }
+      .sum-head { font-size: 15px; }
+      .sum-head b { font-size: 21px; }
+      .sum-sub { font-size: 12px; }
+      .sum-row { margin-top: 8px; }
+      .summary { padding: 12px; bottom: 6px; }
+      table { font-size: 11px; }
+      th, td { padding: 5px 3px; }
+    }
+
+    .nav { display: flex; justify-content: center; gap: 8px; flex-wrap: wrap; margin: 0 0 14px; }
+    .nav a { color: var(--accent); text-decoration: none; font-size: 14px; padding: 6px 14px; border: 1px solid rgba(162, 89, 247,.4); border-radius: 999px; }
+    .nav a:hover, .nav a[aria-current] { background: rgba(162, 89, 247,.15); border-color: var(--accent); }
+  </style>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link href="https://fonts.googleapis.com/css2?family=Syne:wght@400;500;600;700;800&family=DM+Mono:wght@300;400;500&family=Orbitron:wght@500;700;900&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="theme.css">
+</head>
+<body>
+  <div class="container">
+    <h1>Brilliance Institute — DE Calculator</h1>
+    <div class="credit">
+      <div class="credit-text"><span>🧛</span><span>VAMPIR</span></div>
+    </div>
+    <p class="small" id="introText"></p>
+    <details class="about">
+      <summary>What's this?</summary>
+      <p id="aboutText"></p>
+    </details>
+
+    <div class="layout">
+    <main class="main">
+    <div class="tabs" role="tablist" aria-label="Calculator mode">
+      <button class="tab" role="tab" id="tab-t1" aria-controls="panel-t1" aria-selected="true">Unlock T11 Troops</button>
+      <button class="tab" role="tab" id="tab-t2" aria-controls="panel-t2" aria-selected="false" tabindex="-1">Tier 2 Unlock (70%)</button>
+    </div>
+
+    <div class="toolbar">
+      <button class="secondary" id="shareBtn" type="button">Copy share link</button>
+      <button class="secondary" id="resetBtn" type="button">Reset this tab</button>
+    </div>
+
+    <div class="panel">
+      <!-- Tier 1: unlock T11 troops -->
+      <div id="panel-t1" role="tabpanel" aria-labelledby="tab-t1">
+        <div class="bi-card">
+          <div>
+            <label for="biLevel">Your Brilliance Institute level</label>
+            <div class="hint">Research that needs a higher level is greyed out.</div>
+          </div>
+          <div class="stepper" id="biStepper"></div>
+        </div>
+        <div id="t1Rows"></div>
+      </div>
+
+      <!-- Tier 2: 70% combined progress -->
+      <div id="panel-t2" role="tabpanel" aria-labelledby="tab-t2" hidden>
+        <div id="t2Factions"></div>
+      </div>
+    </div>
+
+
+    </main>
+    <aside class="side">
+      <div class="summary" id="summary" aria-live="polite"></div>
+      <details class="breakdown" id="t1Breakdown">
+        <summary>Per-research breakdown &amp; cheapest next steps</summary>
+        <div class="bd-body" id="t1BreakdownBody"></div>
+      </details>
+      <details class="breakdown" id="t2Breakdown" hidden>
+        <summary>Per-faction breakdown</summary>
+        <div class="bd-body" id="t2BreakdownBody"></div>
+      </details>
+    </aside>
+    </div>
+
+    <div class="footer">
+      <p style="margin: 0; opacity: 0.8;">
+        <strong>Data Attribution:</strong> Research cost data sourced from Discord Server's pinned messages.<br>
+        Special thanks to <strong>Nomlette</strong> for compiling and sharing the accurate cost information.
+      </p>
+    </div>
+  </div>
+
+  <div class="toast" id="toast" role="status"></div>
+
+  <script>
+  // ---------- Data: research cost arrays and BI requirement ----------
+  // Each research: { id, name, biReq, costs: [level1, level2, ...], t11TargetLevel (0 = not needed for T11) }
+  const researches = [
+    { id: 'training_speed_1', name: 'Training Speed 1', biReq: 1, costs: [1,1,2,2,2,2,3,3,4,4], t11TargetLevel: 1 },
+    { id: 'relic_hp', name: 'Relic HP', biReq: 3, costs: [8,10,11,13,16,19,23,27,32,38], t11TargetLevel: 6 },
+    { id: 'relic_attack', name: 'Relic Attack', biReq: 3, costs: [8,10,11,13,16,19,23,27,32,38], t11TargetLevel: 6 },
+    { id: 'soldier_assault_1', name: 'Soldier Assault 1', biReq: 5, costs: [12,14,16,20,23,28,34,40,48,57], t11TargetLevel: 6 },
+    { id: 'soldier_defense_1', name: 'Soldier Defence 1', biReq: 5, costs: [12,14,16,20,23,28,34,40,48,57], t11TargetLevel: 6 },
+    { id: 'march_size', name: 'March Size', biReq: 5, costs: [16,19,22,26,31,37,45,54,64,76], t11TargetLevel: 6 },
+    { id: 'hero_level_A', name: 'Hero Level (A)', biReq: 7, costs: [62,131], t11TargetLevel: 2 },
+    { id: 'soldier_capacity_1', name: 'Soldier Capacity 1', biReq: 9, costs: [26,34,47,71,112], t11TargetLevel: 5 },
+    { id: 'training_mastery', name: 'Training Mastery', biReq: 9, costs: [26,34,47,71,112], t11TargetLevel: 5 },
+    { id: 'healing_speed', name: 'Healing Speed', biReq: 9, costs: [44,57,78,117,186], t11TargetLevel: 5 },
+    { id: 'hero_assault_1', name: 'Hero Assault 1', biReq: 11, costs: [46,55,64,78,92,110,133,160,192,228], t11TargetLevel: 10 },
+    { id: 'hero_defense_1', name: 'Hero Defense 1', biReq: 11, costs: [46,55,64,78,92,110,133,160,192,228], t11TargetLevel: 0 },
+    { id: 'healing_boost', name: 'Healing Boost', biReq: 13, costs: [70,90,125,187,298], t11TargetLevel: 0 },
+    { id: 'hero_assault_2', name: 'Hero Assault 2', biReq: 13, costs: [57,69,80,97,114,137,166,200,239,285], t11TargetLevel: 10 },
+    { id: 'hero_defense_2', name: 'Hero Defense 2', biReq: 13, costs: [57,69,80,97,114,137,166,200,239,285], t11TargetLevel: 0 },
+    { id: 'soldier_level', name: 'Soldier Level', biReq: 15, costs: [288], t11TargetLevel: 1 },
+    { id: 'hero_level_B', name: 'Hero Level (B)', biReq: 15, costs: [189,321,642], t11TargetLevel: 0 }
+  ];
+  const byId = Object.fromEntries(researches.map(r => [r.id, r]));
+
+  // Building (BI) cost of reaching each level 1..15
+  const biLevelCosts = [33,33,33,33,33,59,59,59,59,59,70,70,70,70,70];
+  const BI_MAX = 15;
+  const T2_REQUIRED_PCT = 0.70;
+  const FACTIONS = [
+    { name: 'League', cls: 'league' },
+    { name: 'Horde',  cls: 'horde' },
+    { name: 'Nature', cls: 'nature' }
+  ];
+
+  const INTRO = {
+    t1: 'Enter your Brilliance Institute level and each research level to see the Dragon Essence needed to unlock T11 troops.',
+    t2: 'Enter research levels for League, Horde and Nature to see your progress toward the 70% needed to unlock Tier 2 research.'
+  };
+  const ABOUT = {
+    t1: "Calculator will compute Dragon Essence needed to reach the T11-required research levels, the Brilliance Institute upgrade cost if your building level is too low, and the Dragon Essence to max the entire tree.",
+    t2: "Progress is the DE already spent on completed levels across all three factions, divided by the DE to max all three trees. DE can be spent in any faction, so it is the combined figure that matters. This unlocks Tier 2 research; it is not Tier 2 research itself."
+  };
+
+  // ---------- State ----------
+  // Levels are stored by research id; a missing id means level 0.
+  const state = { tab: 't1', bi: BI_MAX, t1: {}, f: [{}, {}, {}] };
+  const SCOPES = ['t1', 'f0', 'f1', 'f2'];
+  const STORE_KEY = 'bi-de-calc-v1';
+
+  const levelsOf = scope => scope === 't1' ? state.t1 : state.f[Number(scope[1])];
+  const clamp = (v, lo, hi) => Math.min(hi, Math.max(lo, v));
+  const fmt = n => n.toLocaleString();
+
+  function getLevel(scope, id) { return levelsOf(scope)[id] || 0; }
+  function setLevel(scope, id, v) {
+    levelsOf(scope)[id] = clamp(Math.trunc(v) || 0, 0, byId[id].costs.length);
+    changed();
+  }
+  function setBI(v) { state.bi = clamp(Math.trunc(v) || 1, 1, BI_MAX); changed(); }
+
+  // ---------- Persistence + share link ----------
+  function save() {
+    try { localStorage.setItem(STORE_KEY, JSON.stringify(state)); } catch (e) {}
+  }
+
+  function sanitize(src) {
+    const out = { tab: src && src.tab === 't2' ? 't2' : 't1', bi: BI_MAX, t1: {}, f: [{}, {}, {}] };
+    if (!src || typeof src !== 'object') return out;
+    out.bi = clamp(parseInt(src.bi, 10) || BI_MAX, 1, BI_MAX);
+    const pick = from => {
+      const lv = {};
+      if (from && typeof from === 'object') {
+        researches.forEach(r => {
+          const v = parseInt(from[r.id], 10);
+          if (v > 0) lv[r.id] = Math.min(v, r.costs.length);
+        });
+      }
+      return lv;
+    };
+    out.t1 = pick(src.t1);
+    out.f = [0, 1, 2].map(i => pick(src.f && src.f[i]));
+    return out;
+  }
+
+  function adopt(next) {
+    state.tab = next.tab; state.bi = next.bi; state.t1 = next.t1; state.f = next.f;
+  }
+
+  // Share links carry the levels as a compact array per scope, in research order.
+  function encodeShare() {
+    const arr = lv => researches.map(r => lv[r.id] || 0);
+    const json = JSON.stringify({ t: state.tab, b: state.bi, a: arr(state.t1), f: state.f.map(arr) });
+    return btoa(json).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '');
+  }
+
+  function decodeShare(str) {
+    try {
+      const b64 = str.replace(/-/g, '+').replace(/_/g, '/');
+      const d = JSON.parse(atob(b64 + '='.repeat((4 - b64.length % 4) % 4)));
+      const toMap = a => Object.fromEntries(researches.map((r, i) => [r.id, a && a[i]]));
+      return sanitize({ tab: d.t, bi: d.b, t1: toMap(d.a), f: [0, 1, 2].map(i => toMap(d.f && d.f[i])) });
+    } catch (e) { return null; }
+  }
+
+  function loadInitial() {
+    const m = location.hash.match(/^#s=([A-Za-z0-9_-]+)$/);
+    if (m) { const s = decodeShare(m[1]); if (s) return s; }
+    try {
+      const raw = localStorage.getItem(STORE_KEY);
+      if (raw) return sanitize(JSON.parse(raw));
+    } catch (e) {}
+    return sanitize(null);
+  }
+
+  // ---------- Calculation (same maths as before) ----------
+  function sumSlice(arr, fromLevelExclusive, toLevelInclusive) {
+    let sum = 0;
+    for (let lvl = fromLevelExclusive + 1; lvl <= toLevelInclusive; lvl++) {
+      const idx = lvl - 1;
+      if (idx >= 0 && idx < arr.length) sum += arr[idx];
+    }
+    return sum;
+  }
+
+  function computeT1() {
+    const currentBI = state.bi;
+    let t11Sum = 0, t11Total = 0, neededBI = 0, maxTreeSum = 0;
+    const t11Rows = [], maxRows = [], steps = [];
+    researches.forEach(r => {
+      const current = getLevel('t1', r.id);
+      if (r.t11TargetLevel > 0) {
+        const target = Math.min(r.t11TargetLevel, r.costs.length);
+        const add = sumSlice(r.costs, current, target);
+        t11Sum += add;
+        t11Total += sumSlice(r.costs, 0, target);
+        neededBI = Math.max(neededBI, r.biReq);
+        t11Rows.push({ name: r.name, current, target, add });
+        for (let lvl = current + 1; lvl <= target; lvl++) steps.push({ name: r.name, lvl, cost: r.costs[lvl - 1] });
+      }
+      const add = sumSlice(r.costs, current, r.costs.length);
+      maxTreeSum += add;
+      maxRows.push({ name: r.name, current, target: r.costs.length, add });
+    });
+    let biCost = 0;
+    if (currentBI < neededBI) {
+      for (let lvl = currentBI + 1; lvl <= neededBI; lvl++) biCost += biLevelCosts[lvl - 1] || 0;
+    }
+    // Levels inside one research must go in order; costs never fall as levels rise,
+    // so sorting every remaining step by cost keeps that order.
+    steps.sort((a, b) => a.cost - b.cost || a.lvl - b.lvl);
+    return { t11Sum, t11Total, neededBI, biCost, maxTreeSum, t11Rows, maxRows, steps, currentBI };
+  }
+
+  function computeT2() {
+    let grandTotal = 0, grandSpent = 0;
+    const factions = FACTIONS.map((_, i) => {
+      let total = 0, spent = 0;
+      const rows = researches.map(r => {
+        const lv = getLevel('f' + i, r.id);
+        const rowTotal = sumSlice(r.costs, 0, r.costs.length);
+        const rowSpent = sumSlice(r.costs, 0, lv);
+        total += rowTotal; spent += rowSpent;
+        return { name: r.name, lv, max: r.costs.length, spent: rowSpent, left: rowTotal - rowSpent };
+      });
+      grandTotal += total; grandSpent += spent;
+      return { total, spent, rows };
+    });
+    const needed = Math.ceil(grandTotal * T2_REQUIRED_PCT);
+    return { grandTotal, grandSpent, needed, left: Math.max(0, needed - grandSpent), factions };
+  }
+
+  // ---------- UI building ----------
+  const refs = { t1: {}, f0: {}, f1: {}, f2: {} };   // scope -> id -> element refs
+  const order = { t1: [], f0: [], f1: [], f2: [] };   // scope -> inputs in display order
+
+  function makeStepper(input, onMinus, onPlus) {
+    const minus = document.createElement('button');
+    minus.className = 'number-btn minus'; minus.type = 'button'; minus.textContent = '−';
+    minus.addEventListener('click', onMinus);
+    const plus = document.createElement('button');
+    plus.className = 'number-btn plus'; plus.type = 'button'; plus.textContent = '+';
+    plus.addEventListener('click', onPlus);
+    return { minus, plus };
+  }
+
+  function guardKeys(input) {
+    input.addEventListener('keydown', e => {
+      if (['e', 'E', '+', '-', '.', ','].includes(e.key)) e.preventDefault();
+    });
+    input.addEventListener('focus', () => input.select());
+  }
+
+  function buildRows(container, scope) {
+    container.classList.add('rows');
+    let lastReq = null, group = container;
+    researches.forEach(r => {
+      if (r.biReq !== lastReq) {
+        lastReq = r.biReq;
+        group = document.createElement('div');
+        group.className = 'grp-wrap';
+        const h = document.createElement('div');
+        h.className = 'grp';
+        h.textContent = 'Brilliance Institute level ' + r.biReq;
+        group.appendChild(h);
+        container.appendChild(group);
+      }
+      const row = document.createElement('div');
+      row.className = 'rrow';
+
+      const name = document.createElement('div');
+      name.className = 'rname';
+      const n = document.createElement('span'); n.className = 'n'; n.textContent = r.name;
+      const meta = document.createElement('span'); meta.className = 'meta';
+      name.append(n, meta);
+
+      const input = document.createElement('input');
+      input.type = 'number'; input.min = 0; input.max = r.costs.length; input.step = 1;
+      input.inputMode = 'numeric';
+      input.setAttribute('aria-label', r.name + ' current level');
+      guardKeys(input);
+      const { minus, plus } = makeStepper(
+        input,
+        () => setLevel(scope, r.id, getLevel(scope, r.id) - 1),
+        () => setLevel(scope, r.id, getLevel(scope, r.id) + 1)
+      );
+      minus.setAttribute('aria-label', 'Lower ' + r.name);
+      plus.setAttribute('aria-label', 'Raise ' + r.name);
+      input.addEventListener('input', () => {
+        if (input.value === '') { levelsOf(scope)[r.id] = 0; changed(true); return; }
+        setLevel(scope, r.id, parseInt(input.value, 10));
+      });
+      input.addEventListener('blur', () => { input.value = getLevel(scope, r.id); });
+      input.addEventListener('keydown', e => {
+        if (e.key !== 'Enter') return;
+        const list = order[scope].filter(x => !x.disabled);
+        const next = list[list.indexOf(input) + 1];
+        if (next) { next.focus(); }
+      });
+
+      const of = document.createElement('span'); of.className = 'of'; of.textContent = '/ ' + r.costs.length;
+      const stepper = document.createElement('div');
+      stepper.className = 'stepper';
+      stepper.append(minus, input, plus, of);
+
+      const max = document.createElement('button');
+      max.className = 'max-btn'; max.type = 'button'; max.textContent = 'Max';
+      max.setAttribute('aria-label', 'Set ' + r.name + ' to max');
+      max.addEventListener('click', () => setLevel(scope, r.id, r.costs.length));
+
+      row.append(name, stepper, max);
+      group.appendChild(row);
+      refs[scope][r.id] = { row, meta, input, minus, plus, max, r };
+      order[scope].push(input);
+    });
+  }
+
+  // Brilliance Institute level stepper
+  const biInput = document.createElement('input');
+  biInput.type = 'number'; biInput.id = 'biLevel'; biInput.min = 1; biInput.max = BI_MAX; biInput.step = 1;
+  biInput.inputMode = 'numeric';
+  guardKeys(biInput);
+  const biBtns = makeStepper(biInput, () => setBI(state.bi - 1), () => setBI(state.bi + 1));
+  biBtns.minus.setAttribute('aria-label', 'Lower Brilliance Institute level');
+  biBtns.plus.setAttribute('aria-label', 'Raise Brilliance Institute level');
+  biInput.addEventListener('input', () => { if (biInput.value !== '') setBI(parseInt(biInput.value, 10)); });
+  biInput.addEventListener('blur', () => { biInput.value = state.bi; });
+  document.getElementById('biStepper').append(biBtns.minus, biInput, biBtns.plus);
+
+  buildRows(document.getElementById('t1Rows'), 't1');
+
+  // Tier 2 faction accordions
+  const factionRefs = [];
+  FACTIONS.forEach((def, i) => {
+    const scope = 'f' + i;
+    const card = document.createElement('div');
+    card.className = 'faction-card ' + def.cls;
+
+    const head = document.createElement('button');
+    head.type = 'button'; head.className = 'faction-head';
+    head.setAttribute('aria-expanded', i === 0 ? 'true' : 'false');
+    head.innerHTML = '<span class="fname">' + def.name + '</span><span class="mini"><div></div></span>' +
+                     '<span class="fstat"></span>';
+    const chev = document.createElement('span'); chev.className = 'chev';
+    head.querySelector('.fstat').after(chev);
+    head.style.gridTemplateColumns = 'auto 1fr auto auto';
+
+    const body = document.createElement('div');
+    body.className = 'faction-body';
+    body.id = 'faction-body-' + i;
+    body.hidden = i !== 0;
+    head.setAttribute('aria-controls', body.id);
+    head.addEventListener('click', () => {
+      const open = head.getAttribute('aria-expanded') === 'true';
+      head.setAttribute('aria-expanded', String(!open));
+      body.hidden = open;
+    });
+
+    const actions = document.createElement('div');
+    actions.className = 'faction-actions';
+    const mk = (label, fn) => {
+      const b = document.createElement('button');
+      b.type = 'button'; b.className = 'secondary'; b.textContent = label;
+      b.addEventListener('click', fn); return b;
+    };
+    actions.append(
+      mk('Max ' + def.name, () => { researches.forEach(r => levelsOf(scope)[r.id] = r.costs.length); changed(); }),
+      mk('Clear ' + def.name, () => { state.f[i] = {}; changed(); }),
+      mk('Copy ' + def.name + ' to the other factions', () => {
+        [0, 1, 2].filter(j => j !== i).forEach(j => { state.f[j] = { ...state.f[i] }; });
+        changed(); showToast(def.name + ' levels copied to the other factions.');
+      })
+    );
+
+    const rows = document.createElement('div');
+    buildRows(rows, scope);
+    body.append(actions, rows);
+    card.append(head, body);
+    document.getElementById('t2Factions').appendChild(card);
+    factionRefs.push({ bar: head.querySelector('.mini > div'), stat: head.querySelector('.fstat') });
+  });
+
+  // ---------- Rendering ----------
+  function refresh() {
+    // inputs
+    if (document.activeElement !== biInput) biInput.value = state.bi;
+    biBtns.minus.disabled = state.bi <= 1;
+    biBtns.plus.disabled = state.bi >= BI_MAX;
+
+    SCOPES.forEach(scope => {
+      researches.forEach(r => {
+        const ui = refs[scope][r.id];
+        const lv = getLevel(scope, r.id);
+        const max = r.costs.length;
+        const locked = scope === 't1' && r.biReq > state.bi;
+        if (document.activeElement !== ui.input) ui.input.value = lv;
+        else if (ui.input.value !== '' && Number(ui.input.value) !== lv) ui.input.value = lv;
+        ui.input.disabled = locked;
+        ui.minus.disabled = locked || lv <= 0;
+        ui.plus.disabled = locked || lv >= max;
+        ui.max.disabled = locked || lv >= max;
+        ui.row.classList.toggle('locked', locked);
+        let text = '', cls = 'meta';
+        if (locked) { text = 'Needs Brilliance Institute level ' + r.biReq; cls += ' warn'; }
+        else if (scope === 't1' && r.t11TargetLevel > 0) {
+          if (lv >= r.t11TargetLevel) { text = '✓ T11 target met (level ' + r.t11TargetLevel + ')'; cls += ' ok'; }
+          else text = 'T11 target: level ' + r.t11TargetLevel;
+        }
+        ui.meta.textContent = text; ui.meta.className = cls;
+      });
+    });
+
+    const t = state.tab;
+    document.getElementById('introText').textContent = INTRO[t];
+    document.getElementById('aboutText').textContent = ABOUT[t];
+    renderSummaryAndBreakdown();
+  }
+
+  function pct(n, d) { return d ? Math.min(100, Math.max(0, n / d * 100)) : 100; }
+
+  function renderSummaryAndBreakdown() {
+    const sum = document.getElementById('summary');
+    if (state.tab === 't1') {
+      const c = computeT1();
+      const done = c.t11Sum === 0;
+      const p = pct(c.t11Total - c.t11Sum, c.t11Total);
+      sum.classList.toggle('done', done && c.biCost === 0);
+      sum.innerHTML =
+        '<div class="sum-head">' + (done ? '<b>T11 research requirements met ✓</b>' : '<b>' + fmt(c.t11Sum) + ' DE</b> to unlock T11') + '</div>' +
+        '<div class="sum-sub">' +
+          (c.biCost > 0 ? '+ ' + fmt(c.biCost) + ' DE to raise Brilliance Institute to level ' + c.neededBI : 'No Brilliance Institute upgrade needed') +
+          ' · ' + fmt(c.maxTreeSum) + ' DE to max all research</div>' +
+        '<div class="sum-row"><div class="sum-bar"><div class="fill" style="width:' + p.toFixed(1) + '%"></div></div>' +
+        '<div class="sum-pct">' + Math.floor(p) + '%</div></div>';
+
+      let html = '<h4>T11-required research</h4><table><thead><tr><th class="text-left">Research</th><th>Current</th><th>Target</th><th>DE Needed</th></tr></thead><tbody>' +
+        c.t11Rows.map(r => '<tr><td class="text-left">' + r.name + '</td><td>' + r.current + '</td><td>' + r.target + '</td><td>' + fmt(r.add) + '</td></tr>').join('') + '</tbody></table>';
+      html += '<h4>Full research maxing</h4><table><thead><tr><th class="text-left">Research</th><th>Current</th><th>Max</th><th>DE Needed</th></tr></thead><tbody>' +
+        c.maxRows.map(r => '<tr><td class="text-left">' + r.name + '</td><td>' + r.current + '</td><td>' + r.target + '</td><td>' + fmt(r.add) + '</td></tr>').join('') + '</tbody></table>';
+      html += '<div class="totals-section"><div><strong>Total DE for T11-required research:</strong> ' + fmt(c.t11Sum) + ' DE</div>' +
+        '<div><strong>Total DE to max all research:</strong> ' + fmt(c.maxTreeSum) + ' DE</div>' +
+        '<div style="margin-top:6px;"><strong>Brilliance Institute level required for those T11 researches:</strong> ' + c.neededBI + ' (yours: ' + c.currentBI + ')</div>' +
+        '<div><strong>Brilliance Institute upgrade cost (if needed):</strong> ' + (c.biCost > 0 ? fmt(c.biCost) + ' DE' : 'Not needed') + '</div></div>';
+      html += '<h4>Cheapest next steps toward T11</h4>';
+      if (c.steps.length) {
+        html += '<ol class="steps">' + c.steps.slice(0, 8).map(s => '<li>' + s.name + ' → level ' + s.lvl + ' (' + fmt(s.cost) + ' DE)</li>').join('') + '</ol>' +
+          (c.steps.length > 8 ? '<div class="note">…and ' + (c.steps.length - 8) + ' more steps. Levels in one research still have to be done in order.</div>' : '');
+      } else html += '<div class="note">Nothing left: all T11-required levels are done.</div>';
+      document.getElementById('t1BreakdownBody').innerHTML = html;
+    } else {
+      const c = computeT2();
+      const p = pct(c.grandSpent, c.grandTotal);
+      const met = c.left === 0;
+      sum.classList.toggle('done', met);
+      sum.innerHTML =
+        '<div class="sum-head">' + (met ? '<b>Tier 2 requirement met ✓</b>' : '<b>' + fmt(c.left) + ' DE</b> left to reach 70%') + '</div>' +
+        '<div class="sum-sub">Combined progress ' + p.toFixed(2) + '% — ' + fmt(c.grandSpent) + ' / ' + fmt(c.grandTotal) + ' DE (need ' + fmt(c.needed) + ' DE)</div>' +
+        '<div class="sum-row"><div class="sum-bar"><div class="fill" style="width:' + p.toFixed(1) + '%"></div>' +
+        '<div class="mark" style="left:' + (T2_REQUIRED_PCT * 100) + '%"><span>70%</span></div></div>' +
+        '<div class="sum-pct">' + p.toFixed(1) + '%</div></div>';
+
+      c.factions.forEach((f, i) => {
+        const fp = pct(f.spent, f.total);
+        factionRefs[i].bar.style.width = fp.toFixed(1) + '%';
+        factionRefs[i].stat.textContent = fp.toFixed(1) + '% · ' + fmt(f.spent) + ' / ' + fmt(f.total) + ' DE';
+      });
+
+      document.getElementById('t2BreakdownBody').innerHTML = c.factions.map((f, i) =>
+        '<h4 style="color:' + ['#93c5fd', '#fca5a5', '#86efac'][i] + '">' + FACTIONS[i].name + ' — ' + fmt(f.spent) + ' / ' + fmt(f.total) + ' DE spent (' + pct(f.spent, f.total).toFixed(2) + '%)</h4>' +
+        '<table><thead><tr><th class="text-left">Research</th><th>Current</th><th>Max</th><th>DE Spent</th><th>DE Remaining</th></tr></thead><tbody>' +
+        f.rows.map(r => '<tr><td class="text-left">' + r.name + '</td><td>' + r.lv + '</td><td>' + r.max + '</td><td>' + fmt(r.spent) + '</td><td>' + fmt(r.left) + '</td></tr>').join('') +
+        '</tbody></table>').join('');
+    }
+  }
+
+  // Called after any state change: update the page and save.
+  function changed(keepInputs) {
+    save();
+    refresh();
+  }
+
+  // ---------- Tabs ----------
+  function showTab(tab, focus) {
+    state.tab = tab;
+    ['t1', 't2'].forEach(t => {
+      const sel = t === tab;
+      const btn = document.getElementById('tab-' + t);
+      btn.setAttribute('aria-selected', String(sel));
+      btn.tabIndex = sel ? 0 : -1;
+      document.getElementById('panel-' + t).hidden = !sel;
+      document.getElementById(t + 'Breakdown').hidden = !sel;
+      if (sel && focus) btn.focus();
+    });
+    changed();
+  }
+  document.getElementById('tab-t1').addEventListener('click', () => showTab('t1'));
+  document.getElementById('tab-t2').addEventListener('click', () => showTab('t2'));
+  document.querySelector('.tabs').addEventListener('keydown', e => {
+    if (e.key === 'ArrowRight' || e.key === 'ArrowLeft') {
+      showTab(state.tab === 't1' ? 't2' : 't1', true);
+    }
+  });
+
+  // ---------- Toast, share, reset ----------
+  let toastTimer = null;
+  const toastEl = document.getElementById('toast');
+  function showToast(message, actionLabel, onAction) {
+    toastEl.innerHTML = '';
+    const span = document.createElement('span'); span.textContent = message;
+    toastEl.appendChild(span);
+    if (actionLabel) {
+      const b = document.createElement('button');
+      b.type = 'button'; b.textContent = actionLabel;
+      b.addEventListener('click', () => { onAction(); hideToast(); });
+      toastEl.appendChild(b);
+    }
+    toastEl.classList.add('show');
+    clearTimeout(toastTimer);
+    toastTimer = setTimeout(hideToast, actionLabel ? 8000 : 3000);
+  }
+  function hideToast() { toastEl.classList.remove('show'); }
+
+  document.getElementById('resetBtn').addEventListener('click', () => {
+    const snapshot = JSON.parse(JSON.stringify(state));
+    if (state.tab === 't1') { state.t1 = {}; state.bi = BI_MAX; }
+    else { state.f = [{}, {}, {}]; }
+    changed();
+    showToast('Inputs cleared.', 'Undo', () => {
+      adopt(sanitize(snapshot)); showTab(snapshot.tab === 't2' ? 't2' : 't1');
+    });
+  });
+
+  document.getElementById('shareBtn').addEventListener('click', async () => {
+    const url = location.origin + location.pathname + '#s=' + encodeShare();
+    try {
+      await navigator.clipboard.writeText(url);
+      showToast('Share link copied.');
+    } catch (e) {
+      window.prompt('Copy this link:', url);
+    }
+  });
+
+  document.addEventListener('keydown', e => { if (e.key === 'Escape') hideToast(); });
+
+  // On wide screens the breakdown lives in the side panel, so keep it open.
+  const wideScreen = window.matchMedia('(min-width: 1100px)');
+  function syncBreakdown() {
+    if (wideScreen.matches) ['t1Breakdown', 't2Breakdown'].forEach(id => { document.getElementById(id).open = true; });
+  }
+  wideScreen.addEventListener('change', syncBreakdown);
+
+
+
+  // ---------- Init ----------
+  adopt(loadInitial());
+  showTab(state.tab);
+  syncBreakdown();
+  </script>
+  <script src="theme.js"></script>
+</body>
+</html>
