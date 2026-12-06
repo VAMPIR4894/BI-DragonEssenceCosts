@@ -92,7 +92,32 @@
     button.nb.plus { background: linear-gradient(135deg, rgb(var(--c)), rgba(var(--c), .55)) !important; }
     .stepper input { background: rgba(255,255,255,.08) !important; width: 60px !important; }
     .ws { background: linear-gradient(180deg, rgba(var(--c), .08), #0d1020 240px) !important; border: 1px solid rgba(var(--c), .35) !important; }
-    @media (max-width: 900px) { .fnav { grid-template-columns: repeat(2, minmax(0,1fr)); } .fsum { grid-template-columns: 1fr; } .heroes { margin-left: 0; width: 100%; } .hbox { flex: 1; min-width: 150px; } }
+    .sec.head2 { display: flex; align-items: center; gap: 10px; }
+    .hlist { display: grid; grid-template-columns: repeat(auto-fill, minmax(560px, 1fr)); gap: 10px; margin-bottom: 8px; }
+    .hrow { display: grid; grid-template-columns: minmax(0, 0.9fr) auto auto auto auto; align-items: center; gap: 12px; padding: 10px 14px; border-radius: 12px; background: rgba(255,255,255,.03); border: 1px solid rgba(255,255,255,.08); }
+    .hrow:hover { border-color: rgba(var(--c), .4); background: rgba(var(--c), .06); }
+    .hn b { display: block; font-size: 14px; }
+    .rar { display: inline-flex; border-radius: 8px; overflow: hidden; border: 1px solid rgba(255,255,255,.15); }
+    .rar button { padding: 4px 9px !important; font-size: 11px !important; font-weight: 600; border-radius: 0 !important; background: transparent !important; color: #9a9bb8 !important; border: none !important; box-shadow: none !important; transform: none !important; cursor: pointer; }
+    .rar button + button { border-left: 1px solid rgba(255,255,255,.15) !important; }
+    .rar button.on.m { background: rgba(251,146,60,.25) !important; color: #fb923c !important; }
+    .rar button.on.l { background: rgba(250,204,21,.22) !important; color: #facc15 !important; }
+    .hrow.mythic { border-left: 3px solid #fb923c; } .hrow.legend { border-left: 3px solid #facc15; }
+    .hn span { font-size: 12px; color: #9a9bb8; }
+    .hc { display: flex; align-items: center; gap: 6px; }
+    .hc label { font-size: 10px; letter-spacing: .08em; text-transform: uppercase; color: var(--ch); }
+    .hc .of { font-size: 12px; color: #9a9bb8; }
+    .mini { display: inline-flex; align-items: center; gap: 4px; }
+    .mini .nb { width: 28px; height: 28px; font-size: 16px; }
+    .mini input { width: 46px !important; height: 28px !important; text-align: center; border-radius: 8px; border: 1px solid rgba(255,255,255,.2); color: #fff; font-size: 14px; -moz-appearance: textfield; background: rgba(255,255,255,.08) !important; }
+    .mini input::-webkit-outer-spin-button, .mini input::-webkit-inner-spin-button { -webkit-appearance: none; margin: 0; }
+    .mini input:focus { outline: none; border-color: rgb(var(--c)); box-shadow: 0 0 0 2px rgba(var(--c), .25); }
+    button.mx { padding: 6px 12px !important; height: 28px; font-size: 12px !important; font-weight: 700; border-radius: 8px !important; border: 1px solid rgba(var(--c), .5) !important; background: rgba(var(--c), .2) !important; color: #fff !important; box-shadow: none !important; cursor: pointer; text-transform: uppercase; transform: none !important; }
+    button.mx:hover:not(:disabled) { background: rgba(var(--c), .4) !important; }
+    button.mx:disabled { opacity: .35; cursor: default; }
+    button.mx.ghost { background: transparent !important; border-color: rgba(255,255,255,.25) !important; }
+    @media (max-width: 900px) { .hlist { grid-template-columns: 1fr; } .fnav { grid-template-columns: repeat(2, minmax(0,1fr)); } .fsum { grid-template-columns: 1fr; } .heroes { margin-left: 0; width: 100%; } .hbox { flex: 1; min-width: 150px; } }
+    @media (max-width: 560px) { .hrow { grid-template-columns: 1fr 1fr; } .hn, .rar { grid-column: 1 / -1; } }
     @media (max-width: 480px) { .tb-btn svg { display: none; } .tb-btn { padding: 0 10px; } .toolbar { justify-content: center; } .ws { padding: 16px; } }
   </style>
 <link rel="preconnect" href="https://fonts.googleapis.com"><link href="https://fonts.googleapis.com/css2?family=Syne:wght@400;500;600;700;800&family=DM+Mono:wght@300;400;500&family=Orbitron:wght@500;700;900&display=swap" rel="stylesheet">
@@ -123,13 +148,19 @@
   <script>
   (function () {
     'use strict';
-    // ---- Costs (from the original League/Horde/Nature pages) ----
-    var MYTHIC = { shards: 1000 + 1160, soul: 0 };                 // stars + traits
-    var LEGEND = { shards: 500 + 350 + 1160, soul: 9 };            // stars + mythic conversion + traits
+    // ---- Costs ----
+    // Shards per STEP for each of the 15 stars (each star = 5 steps), from the in-game breakdown table.
+    var STEP = {
+      m: [2, 2, 4, 4, 8, 12, 8, 8, 16, 16, 32, 8, 16, 32, 32],   // Mythic  (total 1,000)
+      l: [1, 1, 2, 2, 4, 6, 4, 4, 8, 8, 16, 4, 8, 16, 16]        // Legendary (total 500)
+    };
+    var STARS = 15, STEPS = 5;
+    var TRAITS_SHARDS = 4 * 29 * 10;                               // 1,160 per hero (4 traits x 29 levels)
+    var CONVERT = { shards: 350, soul: 9 };                        // Legendary -> Mythic conversion
     var HERO = { uw: 1185, diamonds: 3700, books: 5 * 25000 };     // per hero, any rarity
-    var GEAR = { count: 4, gold: 750 + 6000, runes: 195000 + 500000, leg: 50, myth: 10 };  // per gear piece
+    var GEAR = { count: 4, gold: 750 + 6000, runes: 195000 + 500000, leg: 50, myth: 10 };
     var DEFAULTS = [[4, 2], [6, 0], [5, 1]];                       // [mythic, legendary] per faction
-    var MAXH = 30;
+    var MAXH = 6;                                                  // heroes per faction (constant)
     var FACTIONS = [
       { name: 'League', cls: 'league', icon: 'img/league.png' },
       { name: 'Horde', cls: 'horde', icon: 'img/horde.png' },
@@ -142,17 +173,50 @@
     var KEY = 'factions-calc-v1';
     var fmt = function (n) { return n.toLocaleString(); };
     var clamp = function (v, lo, hi) { return Math.min(hi, Math.max(lo, v)); };
+    var sum = function (a) { return a.reduce(function (x, y) { return x + y; }, 0); };
 
-    var state = { tab: 'f0', h: DEFAULTS.map(function (d) { return d.slice(); }) };
+    // shards still needed to take a hero from `stars` full stars + `steps` steps to 15 stars
+    function starsLeft(r, stars, steps) {
+      if (stars >= STARS) return 0;
+      var c = STEP[r], left = 0;
+      for (var i = stars; i < STARS; i++) left += c[i] * STEPS;
+      return left - steps * c[stars];
+    }
+    var STAR_TOTAL = { m: starsLeft('m', 0, 0), l: starsLeft('l', 0, 0) };   // 1000 / 500
 
+    // ---- State: per faction a list of heroes [rarity 'm'|'l', stars, steps]. Rarity can change per hero. ----
+    function freshFaction(i) {
+      var f = [], k;
+      for (k = 0; k < DEFAULTS[i][0]; k++) f.push(['m', 0, 0]);
+      for (k = 0; k < DEFAULTS[i][1]; k++) f.push(['l', 0, 0]);
+      return f;
+    }
+    var state = { tab: 'f0', f: [0, 1, 2].map(freshFaction) };
+
+    function cleanHero(h, rar) {
+      var r = (h && h[0] === 'l') || rar === 'l' ? 'l' : 'm';
+      var s = clamp(parseInt(h && h[1], 10) || 0, 0, STARS), t = clamp(parseInt(h && h[2], 10) || 0, 0, STEPS - 1);
+      return [r, s, s >= STARS ? 0 : t];
+    }
     function sanitize(src) {
-      var out = { tab: 'f0', h: DEFAULTS.map(function (d) { return d.slice(); }) };
+      var out = { tab: 'f0', f: [0, 1, 2].map(freshFaction) };
       if (!src || typeof src !== 'object') return out;
       if (['f0', 'f1', 'f2', 'all'].indexOf(src.tab) >= 0) out.tab = src.tab;
-      if (Array.isArray(src.h)) for (var i = 0; i < 3; i++) {
-        var p = src.h[i];
-        if (Array.isArray(p)) out.h[i] = [clamp(parseInt(p[0], 10) || 0, 0, MAXH), clamp(parseInt(p[1], 10) || 0, 0, MAXH)];
+      for (var i = 0; i < 3; i++) {
+        var f = Array.isArray(src.f) ? src.f[i] : null;
+        if (Array.isArray(f)) out.f[i] = f.slice(0, MAXH).map(function (h) { return cleanHero(h); });
+        else if (f && typeof f === 'object') {                                    // earlier format: {m: [[s,t]..], l: [[s,t]..]}
+          var list = [];
+          ['m', 'l'].forEach(function (r) { (Array.isArray(f[r]) ? f[r] : []).forEach(function (h) { list.push(cleanHero([r, h && h[0], h && h[1]])); }); });
+          out.f[i] = list.slice(0, MAXH);
+        } else if (Array.isArray(src.h) && Array.isArray(src.h[i])) {            // oldest format: counts only
+          var l2 = [], nm = clamp(parseInt(src.h[i][0], 10) || 0, 0, MAXH), nl = clamp(parseInt(src.h[i][1], 10) || 0, 0, MAXH);
+          for (var k = 0; k < nm; k++) l2.push(['m', 0, 0]);
+          for (k = 0; k < nl; k++) l2.push(['l', 0, 0]);
+          out.f[i] = l2.slice(0, MAXH);
+        }
       }
+      out.f = out.f.map(function (l, i) { l = l.slice(0, MAXH); if (!l.length) return freshFaction(i); while (l.length < MAXH) l.push(['l', 0, 0]); return l; });
       return out;
     }
     function save() { try { localStorage.setItem(KEY, JSON.stringify(state)); } catch (e) {} }
@@ -166,25 +230,27 @@
     }
 
     // ---- Calculation ----
-    function cost(m, l) {
-      var n = m + l;
+    function cost(f) {
+      var n = f.length, nl = f.filter(function (h) { return h[0] === 'l'; }).length;
+      var stars = sum(f.map(function (h) { return starsLeft(h[0], h[1], h[2]); }));
       return {
-        shards: m * MYTHIC.shards + l * LEGEND.shards, soul: l * LEGEND.soul,
+        shards: stars + nl * CONVERT.shards + n * TRAITS_SHARDS, soul: nl * CONVERT.soul,
         uw: n * HERO.uw, diamonds: n * HERO.diamonds, books: n * HERO.books,
         gold: n * GEAR.count * GEAR.gold, runes: n * GEAR.count * GEAR.runes,
-        leg: n * GEAR.count * GEAR.leg, myth: n * GEAR.count * GEAR.myth
+        leg: n * GEAR.count * GEAR.leg, myth: n * GEAR.count * GEAR.myth, _stars: stars
       };
     }
+    var countR = function (f, r) { return f.filter(function (h) { return h[0] === r; }).length; };
     function total() {
       var t = {}; RES.forEach(function (r) { t[r[0]] = 0; });
-      state.h.forEach(function (h) { var c = cost(h[0], h[1]); RES.forEach(function (r) { t[r[0]] += c[r[0]]; }); });
+      state.f.forEach(function (f) { var c = cost(f); RES.forEach(function (r) { t[r[0]] += c[r[0]]; }); });
       return t;
     }
 
     // ---- Rendering ----
     var $ = function (s) { return document.querySelector(s); };
     var ws = $('#ws'), nav = $('#fnav');
-    var ALL_ICON = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3l2.5 5.5L20 9.5l-4 4 1 6L12 16.800 7 19.500l1-6-4-4 5.500-1z"/></svg>';
+    var ALL_ICON = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3l2.5 5.5L20 9.5l-4 4 1 6L12 16.8 7 19.5l1-6-4-4 5.5-1z"/></svg>';
 
     function buildNav() {
       nav.innerHTML = '';
@@ -200,68 +266,121 @@
       nav.appendChild(a);
       nav.addEventListener('click', function (e) { var b = e.target.closest('.fn'); if (b) { state.tab = b.dataset.tab; save(); render(); } });
     }
-    function tiles(c, unit) {
+    function tiles(c) {
       return '<div class="tiles">' + RES.map(function (r) {
         return '<div class="tile"><div class="k">' + r[1] + '</div><div class="v">' + fmt(c[r[0]]) + '</div></div>';
       }).join('') + '</div>';
     }
     function rowsHtml(list) { return list.map(function (x) { return '<div class="row' + (x[2] ? ' total' : '') + '"><span>' + x[0] + '</span><span>' + x[1] + '</span></div>'; }).join(''); }
 
-    function stepperBox(id, label, val) {
-      return '<div class="hbox"><label for="' + id + '">' + label + '</label><div class="stepper">' +
-        '<button class="nb minus" type="button" data-k="' + id + '" data-d="-1" aria-label="Fewer ' + label + '"' + (val <= 0 ? ' disabled' : '') + '>−</button>' +
-        '<input id="' + id + '" type="number" min="0" max="' + MAXH + '" inputmode="numeric" value="' + val + '">' +
-        '<button class="nb plus" type="button" data-k="' + id + '" data-d="1" aria-label="More ' + label + '"' + (val >= MAXH ? ' disabled' : '') + '>+</button></div></div>';
+    function stepperBox(k, label, val) {
+      return '<div class="hbox"><label for="cnt-' + k + '">' + label + '</label><div class="stepper">' +
+        '<button class="nb minus" type="button" data-cnt="' + k + '" data-d="-1" aria-label="Fewer ' + label + '"' + (val <= 0 ? ' disabled' : '') + '>−</button>' +
+        '<input id="cnt-' + k + '" type="number" min="0" max="' + MAXH + '" inputmode="numeric" value="' + val + '" data-cnt-input="' + k + '">' +
+        '<button class="nb plus" type="button" data-cnt="' + k + '" data-d="1" aria-label="More ' + label + '"' + (val >= MAXH ? ' disabled' : '') + '>+</button></div></div>';
+    }
+    function mini(id, field, val, max, label) {
+      return '<span class="mini"><button class="nb minus" type="button" data-h="' + id + '" data-field="' + field + '" data-d="-1" aria-label="Lower ' + label + '"' + (val <= 0 ? ' disabled' : '') + '>−</button>' +
+        '<input id="' + id + '-' + field + '" type="number" min="0" max="' + max + '" inputmode="numeric" value="' + val + '" data-h-input="' + id + '" data-field="' + field + '" aria-label="' + label + '">' +
+        '<button class="nb plus" type="button" data-h="' + id + '" data-field="' + field + '" data-d="1" aria-label="Raise ' + label + '"' + (val >= max ? ' disabled' : '') + '>+</button></span>';
+    }
+    function heroRows(f) {
+      return f.map(function (h, k) {
+        var id = String(k), name = 'Hero ' + (k + 1), left = starsLeft(h[0], h[1], h[2]);
+        return '<div class="hrow ' + (h[0] === 'm' ? 'mythic' : 'legend') + '"><div class="hn"><b>' + name + '</b><span>' + (left === 0 ? 'Stars maxed ✓' : fmt(left) + ' shards left') + '</span></div>' +
+          '<div class="rar" role="group" aria-label="' + name + ' rarity"><button type="button" class="' + (h[0] === 'm' ? 'on m' : '') + '" data-act="rar" data-h="' + id + '" data-r="m" aria-pressed="' + (h[0] === 'm') + '">Mythic</button>' +
+          '<button type="button" class="' + (h[0] === 'l' ? 'on l' : '') + '" data-act="rar" data-h="' + id + '" data-r="l" aria-pressed="' + (h[0] === 'l') + '">Legendary</button></div>' +
+          '<div class="hc"><label>Stars</label>' + mini(id, 's', h[1], STARS, name + ' stars') + '<span class="of">/ ' + STARS + '</span></div>' +
+          '<div class="hc"><label>Steps</label>' + mini(id, 't', h[2], STEPS - 1, name + ' steps toward next star') + '<span class="of">/ ' + STEPS + '</span></div>' +
+          '<button class="mx" type="button" data-h="' + id + '" data-act="max"' + (left === 0 ? ' disabled' : '') + '>Max</button></div>';
+      }).join('') || '<p class="note">No heroes.</p>';
+    }
+    function tierText(r) {
+      var c = STEP[r];
+      return [0, 5, 10].map(function (o, i) { return ['Stars ' + (o + 1) + '–' + (o + 5), fmt(sum(c.slice(o, o + 5)) * STEPS) + ' shards']; });
     }
 
+    var focusId = null;
     function render() {
       var t = state.tab;
       Array.prototype.forEach.call(nav.children, function (b, i) {
         b.setAttribute('aria-selected', String(b.dataset.tab === t));
         var s = b.querySelector('.s');
-        if (b.dataset.tab === 'all') { var n = state.h.reduce(function (a, h) { return a + h[0] + h[1]; }, 0); s.textContent = n + ' heroes'; }
-        else { var h = state.h[i]; s.textContent = h[0] + ' Mythic · ' + h[1] + ' Legendary'; }
+        if (b.dataset.tab === 'all') s.textContent = sum(state.f.map(function (f) { return f.length; })) + ' heroes';
+        else { var f = state.f[i]; s.textContent = countR(f, 'm') + ' Mythic · ' + countR(f, 'l') + ' Legendary'; }
       });
       var html;
       if (t === 'all') {
-        var T = total();
-        html = '<div class="ws"><div class="ws-head"><div><h2>All factions</h2><div class="sub">Grand total for every hero below</div></div></div>' +
-          '<div class="sec">Per faction</div><div class="fsum">' + FACTIONS.map(function (f, i) {
-            var h = state.h[i], c = cost(h[0], h[1]);
-            return '<div class="card ' + f.cls + '"><h3><img src="' + f.icon + '" alt="">' + f.name + '</h3>' + rowsHtml([
-              ['Heroes', h[0] + ' Mythic + ' + h[1] + ' Legendary'], ['Shards', fmt(c.shards)], ['Soul Stones', fmt(c.soul)], ['UW Shards', fmt(c.uw)],
+        var T = total(), nm = sum(state.f.map(function (f) { return countR(f, 'm'); })), nl = sum(state.f.map(function (f) { return countR(f, 'l'); }));
+        html = '<div class="ws"><div class="ws-head"><div><h2>All factions</h2><div class="sub">Grand total of what is still needed</div></div></div>' +
+          '<div class="sec">Per faction</div><div class="fsum">' + FACTIONS.map(function (fa, i) {
+            var f = state.f[i], c = cost(f);
+            return '<div class="card ' + fa.cls + '"><h3><img src="' + fa.icon + '" alt="">' + fa.name + '</h3>' + rowsHtml([
+              ['Heroes', f.length + ' (' + countR(f, 'm') + ' Mythic, ' + countR(f, 'l') + ' Legendary)'], ['Shards', fmt(c.shards)], ['Soul Stones', fmt(c.soul)], ['UW Shards', fmt(c.uw)],
               ['Diamonds', fmt(c.diamonds)], ['Gold Ingots', fmt(c.gold)], ['Runes', fmt(c.runes)], ['Skill Books', fmt(c.books)]]) + '</div>';
           }).join('') + '</div>' +
-          '<div class="sec">Grand total — ' + state.h.reduce(function (a, h) { return a + h[0]; }, 0) + ' Mythic + ' + state.h.reduce(function (a, h) { return a + h[1]; }, 0) + ' Legendary</div>' + tiles(T) +
-          '<p class="note">Change the hero counts on each faction tab.</p></div>';
+          '<div class="sec">Grand total — ' + nm + ' Mythic + ' + nl + ' Legendary</div>' + tiles(T) +
+          '<p class="note">Set each hero\'s rarity and stars on its faction tab.</p></div>';
       } else {
-        var i = Number(t[1]), f = FACTIONS[i], h = state.h[i], c = cost(h[0], h[1]), n = h[0] + h[1];
-        html = '<div class="ws ' + f.cls + '"><div class="ws-head"><img src="' + f.icon + '" alt=""><div><h2>' + f.name + '</h2><div class="sub">' + n + ' heroes · ' + n * GEAR.count + ' gear pieces</div></div>' +
-          '<div class="heroes">' + stepperBox('m', 'Mythic heroes', h[0]) + stepperBox('l', 'Legendary heroes', h[1]) + '</div></div>' +
-          '<div class="sec">Total needed</div>' + tiles(c) +
+        var i = Number(t[1]), fa = FACTIONS[i], f = state.f[i], c = cost(f), n = f.length;
+        html = '<div class="ws ' + fa.cls + '"><div class="ws-head"><img src="' + fa.icon + '" alt=""><div><h2>' + fa.name + '</h2><div class="sub">' + n + ' heroes · ' + n * GEAR.count + ' gear pieces</div></div>' +
+          '<div class="heroes">' + stepperBox('m', 'Mythic heroes', countR(f, 'm')) + stepperBox('l', 'Legendary heroes', countR(f, 'l')) + '</div></div>' +
+          '<div class="sec">Still needed</div>' + tiles(c) +
+          '<div class="sec head2">Hero stars <button class="mx" type="button" data-act="maxall">Max all stars</button><button class="mx ghost" type="button" data-act="clearall">Clear stars</button></div>' +
+          '<div class="hlist">' + heroRows(f) + '</div>' +
+          '<p class="note">15 stars in 3 tiers of 5. Each star is 5 steps; “Steps” is how many you have done toward the next star. Shards below include stars, Legendary→Mythic conversion and traits.</p>' +
           '<div class="sec">Cost per hero</div><div class="cards">' +
-          '<div class="card"><h3>⭐ Mythic hero</h3>' + rowsHtml([['Stars (max)', '1,000 shards'], ['Traits (4 × 29 levels)', '1,160 shards'], ['Total', '2,160 shards', 1]]) + '</div>' +
-          '<div class="card"><h3>🌟 Legendary hero</h3>' + rowsHtml([['Stars (max)', '500 shards'], ['Mythic conversion', '350 shards + 9 Soul Stones'], ['Traits (4 × 29 levels)', '1,160 shards'], ['Total', '2,010 shards + 9 Soul Stones', 1]]) + '</div>' +
+          '<div class="card"><h3>⭐ Mythic stars</h3>' + rowsHtml(tierText('m').concat([['Total', fmt(STAR_TOTAL.m) + ' shards', 1]])) + '</div>' +
+          '<div class="card"><h3>🌟 Legendary stars</h3>' + rowsHtml(tierText('l').concat([['Total', fmt(STAR_TOTAL.l) + ' shards', 1]])) + '</div>' +
+          '<div class="card"><h3>🔁 Legendary → Mythic</h3>' + rowsHtml([['Conversion', '350 shards + 9 Soul Stones', 1]]) + '</div>' +
           '<div class="card"><h3>🛡️ Gear (4 per hero)</h3>' + rowsHtml([['Upgrade', '750 Gold Ingots + 195,000 Runes'], ['Promotion', '6,000 Gold Ingots + 500,000 Runes'], ['Promotion stones', '50 Legendary + 10 Mythical'], ['Total per gear', '6,750 Gold + 695,000 Runes', 1]]) + '</div>' +
           '<div class="card"><h3>📚 Skills</h3>' + rowsHtml([['Skills per hero', '5'], ['Cost per skill', '25,000 Skill Books'], ['Total per hero', '125,000 Skill Books', 1]]) + '</div>' +
           '<div class="card"><h3>💎 Trait unlock</h3>' + rowsHtml([['Trait 1', '200 diamonds'], ['Trait 2', '500 diamonds'], ['Trait 3', '1,000 diamonds'], ['Trait 4', '2,000 diamonds'], ['Total per hero', '3,700 diamonds', 1]]) + '</div>' +
+          '<div class="card"><h3>🧬 Trait levels</h3>' + rowsHtml([['4 traits × 29 levels', '1,160 shards', 1]]) + '</div>' +
           '<div class="card"><h3>⚔️ Unique weapon</h3>' + rowsHtml([['UW max level', '1,185 UW shards'], ['Total per hero', '1,185 UW shards', 1]]) + '</div>' +
           '</div></div>';
       }
       ws.innerHTML = html;
+      if (focusId) { var el = document.getElementById(focusId); if (el) el.focus(); focusId = null; }
     }
 
-    function setHeroes(k, v) {
-      var i = Number(state.tab[1]); if (isNaN(i)) return;
-      state.h[i][k === 'm' ? 0 : 1] = clamp(parseInt(v, 10) || 0, 0, MAXH);
+    // ---- Interactions ----
+    function activeF() { var i = Number(state.tab[1]); return isNaN(i) ? null : state.f[i]; }
+    // Heroes per faction stay at 6: raising one rarity lowers the other (by flipping heroes from the end).
+    function setCount(r, v) {
+      var f = activeF(); if (!f) return;
+      var want = clamp(parseInt(v, 10) || 0, 0, MAXH), other = r === 'm' ? 'l' : 'm';
+      var have = countR(f, r);
+      for (var k = f.length - 1; k >= 0 && have < want; k--) if (f[k][0] === other) { f[k][0] = r; have++; }
+      for (k = f.length - 1; k >= 0 && have > want; k--) if (f[k][0] === r) { f[k][0] = other; have--; }
+      save(); render();
+    }
+    function setHero(id, field, v) {
+      var f = activeF(); if (!f) return;
+      var h = f[Number(id)]; if (!h) return;
+      if (field === 's') { h[1] = clamp(parseInt(v, 10) || 0, 0, STARS); if (h[1] >= STARS) h[2] = 0; }
+      else h[2] = h[1] >= STARS ? 0 : clamp(parseInt(v, 10) || 0, 0, STEPS - 1);
       save(); render();
     }
     ws.addEventListener('click', function (e) {
-      var b = e.target.closest('.nb'); if (!b) return;
-      var i = Number(state.tab[1]); setHeroes(b.dataset.k, state.h[i][b.dataset.k === 'm' ? 0 : 1] + Number(b.dataset.d));
-      var inp = document.getElementById(b.dataset.k); if (inp) inp.focus();
+      var b = e.target.closest('button'); if (!b || b.disabled) return;
+      var f = activeF(); if (!f) return;
+      if (b.dataset.cnt) { focusId = 'cnt-' + b.dataset.cnt; setCount(b.dataset.cnt, countR(f, b.dataset.cnt) + Number(b.dataset.d)); return; }
+      if (b.dataset.h && b.dataset.field) {
+        var h = f[Number(b.dataset.h)];
+        focusId = b.dataset.h + '-' + b.dataset.field;
+        setHero(b.dataset.h, b.dataset.field, h[b.dataset.field === 's' ? 1 : 2] + Number(b.dataset.d)); return;
+      }
+      if (b.dataset.act === 'rar') { f[Number(b.dataset.h)][0] = b.dataset.r; save(); render(); return; }
+      if (b.dataset.act === 'max' && b.dataset.h) { var hh = f[Number(b.dataset.h)]; hh[1] = STARS; hh[2] = 0; save(); render(); return; }
+      if (b.dataset.act === 'maxall') { f.forEach(function (h) { h[1] = STARS; h[2] = 0; }); save(); render(); return; }
+      if (b.dataset.act === 'clearall') { f.forEach(function (h) { h[1] = 0; h[2] = 0; }); save(); render(); }
     });
-    ws.addEventListener('change', function (e) { if (e.target.matches('.stepper input')) setHeroes(e.target.id, e.target.value); });
+    ws.addEventListener('change', function (e) {
+      var el = e.target;
+      if (el.dataset.cntInput) { setCount(el.dataset.cntInput, el.value); return; }
+      if (el.dataset.hInput) { focusId = null; setHero(el.dataset.hInput, el.dataset.field, el.value); }
+    });
 
     var toastT;
     function toast(m) { var t = $('#toast'); t.textContent = m; t.classList.add('show'); clearTimeout(toastT); toastT = setTimeout(function () { t.classList.remove('show'); }, 2200); }
@@ -272,9 +391,9 @@
     });
     $('#resetBtn').addEventListener('click', function () {
       var t = state.tab;
-      if (t === 'all') state.h = DEFAULTS.map(function (d) { return d.slice(); });
-      else { var i = Number(t[1]); state.h[i] = DEFAULTS[i].slice(); }
-      save(); render(); toast('Reset to the standard hero counts.');
+      if (t === 'all') state.f = [0, 1, 2].map(freshFaction);
+      else { var i = Number(t[1]); state.f[i] = freshFaction(i); }
+      save(); render(); toast('Reset to the standard heroes.');
     });
 
     state = load();
