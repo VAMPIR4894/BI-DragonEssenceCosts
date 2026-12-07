@@ -234,7 +234,10 @@
     button.band.done { background: rgba(var(--c), .2) !important; border-color: rgb(var(--c)) !important; } button.band.done small { color: #4ade80; }
     button.band.cur { border-color: #facc15 !important; box-shadow: 0 0 0 1px #facc15 !important; }
     button.band .pb { display: block; height: 3px; border-radius: 3px; background: rgba(255,255,255,.1); margin-top: 4px; overflow: hidden; } button.band .pb i { display: block; height: 100%; background: rgb(var(--c)); }
-    .rcard .bar { margin-bottom: 12px; height: 8px; }
+    .sstats { display: grid; grid-template-columns: repeat(3, minmax(0,1fr)); gap: 8px; margin-bottom: 12px; } .ss { padding: 8px 12px; border-radius: 10px; background: rgba(0,0,0,.28); border: 1px solid rgba(255,255,255,.08); } .ss i { display: block; font-style: normal; font-size: 10px; letter-spacing: .08em; text-transform: uppercase; color: var(--ch); } .ss b { font-size: 18px; font-variant-numeric: tabular-nums; }
+    @media (max-width: 560px) { .sstats { grid-template-columns: 1fr; } }
+    .srow { display: flex; align-items: center; gap: 10px; } .srow .slider { flex: 1; margin: 0; min-width: 0; }
+    .lvin { width: 64px !important; height: 34px; text-align: center; border-radius: 8px; border: 1px solid rgba(255,255,255,.2); background: rgba(255,255,255,.08) !important; color: #fff; font-size: 16px; -moz-appearance: textfield; } .lvin::-webkit-outer-spin-button, .lvin::-webkit-inner-spin-button { -webkit-appearance: none; margin: 0; }
   </style>
 <link rel="preconnect" href="https://fonts.googleapis.com"><link href="https://fonts.googleapis.com/css2?family=Syne:wght@400;500;600;700;800&family=DM+Mono:wght@300;400;500&family=Orbitron:wght@500;700;900&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="theme.css">
@@ -259,17 +262,18 @@
     // [from, to, cost per level]; level 1 costs 10, then bands of 5. Total 3,163 spirit shards per spirit.
     var BANDS = [[1,1,10],[2,5,2],[6,10,4],[11,15,6],[16,20,8],[21,25,10],[26,30,12],[31,35,14],[36,40,20],[41,45,24],[46,50,28],[51,55,32],[56,60,36],[61,65,40],[66,70,44],[71,75,48],[76,80,52],[81,85,56],[86,90,60],[91,95,65],[96,100,70]];
     var COST = [0]; BANDS.forEach(function (b) { for (var l = b[0]; l <= b[1]; l++) COST[l] = b[2]; });
-    var MAXL = 100, SPIRITS = 4, KEY = 'spirits-calc-v1';
+    var MAXL = 100, MAXS = 6, KEY = 'spirits-calc-v1';
     var clamp = function (v, lo, hi) { return Math.min(hi, Math.max(lo, v)); };
     var fmt = function (n) { return n.toLocaleString(); };
     var range = function (a, b) { var x = 0; for (var l = a + 1; l <= b; l++) x += COST[l]; return x; };   // cost to go from level a to level b
     var TOTAL = range(0, MAXL);
-    var DEFAULT = { l: [0, 0, 0, 0], have: 0 }, state = {};
+    var DEFAULT = { n: 4, l: [0, 0, 0, 0, 0, 0], have: 0 }, state = {};
     function sanitize(s) {
       s = s && typeof s === 'object' ? s : {};
       var l = [];
-      for (var i = 0; i < SPIRITS; i++) l.push(clamp(parseInt(Array.isArray(s.l) ? s.l[i] : 0, 10) || 0, 0, MAXL));
-      return { l: l, have: clamp(parseInt(s.have, 10) || 0, 0, 99999999) };
+      for (var i = 0; i < MAXS; i++) l.push(clamp(parseInt(Array.isArray(s.l) ? s.l[i] : 0, 10) || 0, 0, MAXL));
+      var n = parseInt(s.n, 10); if (isNaN(n)) n = 4;
+      return { n: clamp(n, 0, MAXS), l: l, have: clamp(parseInt(s.have, 10) || 0, 0, 99999999) };
     }
     function save() { try { localStorage.setItem(KEY, JSON.stringify(state)); } catch (e) {} }
     function load() {
@@ -281,50 +285,70 @@
     var $ = function (s) { return document.querySelector(s); };
     var ws = $('#ws');
     var tile = function (k, v, sub) { return '<div class="tile"><div class="k">' + k + '</div><div class="v">' + v + (sub ? ' <small>' + sub + '</small>' : '') + '</div></div>'; };
+    var active = function () { return state.l.slice(0, state.n); };
 
-    function card(lv, i) {
-      var bands = BANDS.map(function (b, bi) {
-        var done = lv >= b[1], cur = lv >= b[0] - 1 && lv < b[1], inb = clamp(lv - (b[0] - 1), 0, b[1] - b[0] + 1), n = b[1] - b[0] + 1;
-        var rng = b[0] === b[1] ? 'Lv ' + b[0] : 'Lv ' + b[0] + '–' + b[1];
-        return '<button class="band' + (done ? ' done' : cur ? ' cur' : '') + '" type="button" data-band="' + i + ':' + bi + '" aria-label="Spirit ' + (i + 1) + ', levels ' + rng + ', ' + b[2] + ' per level"><b>' + rng + '</b><span>' + fmt(range(b[0] - 1, b[1])) + ' shards</span><small>' + (done ? 'done ✓' : b[2] + ' / level') + '</small><span class="pb"><i style="width:' + Math.round(inb / n * 100) + '%"></i></span></button>';
-      }).join('');
-      return '<div class="rcard"><div class="rch"><div class="hn"><b>Spirit ' + (i + 1) + '</b><span>' + (lv >= MAXL ? 'Maxed ✓' : 'Level ' + lv + ' / ' + MAXL + ' · ' + fmt(range(lv, MAXL)) + ' shards left') + '</span></div>' +
-        '<div class="mini"><button class="nb" type="button" data-lv="' + i + ':-1"' + (lv <= 0 ? ' disabled' : '') + ' aria-label="Lower level">−</button><input type="number" min="0" max="' + MAXL + '" inputmode="numeric" value="' + lv + '" data-inlv="' + i + '" aria-label="Spirit ' + (i + 1) + ' level"><button class="nb plus" type="button" data-lv="' + i + ':1"' + (lv >= MAXL ? ' disabled' : '') + ' aria-label="Raise level">+</button></div>' +
+    // the numbers that change while a slider is dragged (rebuilt in place so the slider keeps its drag)
+    function info(i) {
+      var lv = state.l[i], spent = range(0, lv), left = range(lv, MAXL);
+      return '<div class="rch"><div class="hn"><b>Spirit ' + (i + 1) + '</b><span>Level ' + lv + ' / ' + MAXL + (lv >= MAXL ? ' · Maxed ✓' : '') + '</span></div>' +
         '<button class="mx" type="button" data-max="' + i + '"' + (lv >= MAXL ? ' disabled' : '') + '>Max</button><button class="mx ghost" type="button" data-clr="' + i + '"' + (lv <= 0 ? ' disabled' : '') + '>Clear</button></div>' +
-        '<input class="slider" type="range" min="0" max="' + MAXL + '" value="' + lv + '" data-slide="' + i + '" aria-label="Spirit ' + (i + 1) + ' level slider">' +
-        '<div class="bands">' + bands + '</div></div>';
+        '<div class="sstats"><div class="ss"><i>Shards spent</i><b>' + fmt(spent) + '</b></div><div class="ss"><i>Shards left to max</i><b>' + fmt(left) + '</b></div>' +
+        '<div class="ss"><i>' + (lv >= MAXL ? 'Next level' : 'Upgrade to level ' + (lv + 1)) + '</i><b>' + (lv >= MAXL ? '—' : fmt(COST[lv + 1])) + '</b></div></div>';
     }
-    function render(keepFocus) {
-      var s = state, left = s.l.reduce(function (a, l) { return a + range(l, MAXL); }, 0), spent = TOTAL * SPIRITS - left, missing = Math.max(0, left - s.have);
-      var pct = Math.round(spent / (TOTAL * SPIRITS) * 100), maxed = s.l.filter(function (l) { return l >= MAXL; }).length;
-      ws.innerHTML = '<div class="ws"><div class="ws-head"><div><h2>Spirit levels</h2><div class="sub">' + SPIRITS + ' spirits · ' + maxed + ' maxed · ' + pct + '% of the spirit shards spent</div></div></div>' +
+    function card(i) {
+      var lv = state.l[i];
+      return '<div class="rcard"><div data-info="' + i + '">' + info(i) + '</div>' +
+        '<div class="srow"><button class="nb" type="button" data-lv="' + i + ':-1" aria-label="Lower level">−</button>' +
+        '<input class="slider" type="range" min="0" max="' + MAXL + '" value="' + lv + '" data-slide="' + i + '" aria-label="Spirit ' + (i + 1) + ' level slider">' +
+        '<button class="nb plus" type="button" data-lv="' + i + ':1" aria-label="Raise level">+</button>' +
+        '<input class="lvin" type="number" min="0" max="' + MAXL + '" inputmode="numeric" value="' + lv + '" data-inlv="' + i + '" aria-label="Spirit ' + (i + 1) + ' level"></div></div>';
+    }
+    function top() {
+      var s = state, n = s.n, ls = active(), left = ls.reduce(function (a, l) { return a + range(l, MAXL); }, 0), all = TOTAL * n, spent = all - left, missing = Math.max(0, left - s.have);
+      var pct = all ? Math.round(spent / all * 100) : 0, maxed = ls.filter(function (l) { return l >= MAXL; }).length;
+      return '<div class="ws-head"><div><h2>Spirit levels</h2><div class="sub">' + n + ' spirit' + (n === 1 ? '' : 's') + ' · ' + maxed + ' maxed · ' + pct + '% of the spirit shards spent</div></div>' +
+          '<div class="heroes"><div class="hbox"><label for="ns">How many spirits</label><div class="stepper"><button class="nb minus" type="button" data-n="-1" aria-label="Fewer spirits"' + (n <= 0 ? ' disabled' : '') + '>−</button><input id="ns" class="w" type="number" min="0" max="' + MAXS + '" inputmode="numeric" value="' + n + '" data-inn="1"><button class="nb plus" type="button" data-n="1" aria-label="More spirits"' + (n >= MAXS ? ' disabled' : '') + '>+</button></div></div></div></div>' +
         '<div class="bar" aria-hidden="true"><i style="width:' + pct + '%"></i></div>' +
         '<div class="sec">Still needed</div><div class="tiles4">' +
-          tile('Spirit shards left', fmt(left), s.have ? fmt(missing) + ' missing after your ' + fmt(s.have) : 'for ' + SPIRITS + ' spirits') + tile('Spirit shards spent', fmt(spent), pct + '% of ' + fmt(TOTAL * SPIRITS)) + tile('Spirits maxed', maxed + ' / ' + SPIRITS) +
+          tile('Spirit shards left', fmt(left), s.have ? fmt(missing) + ' missing after your ' + fmt(s.have) : 'for ' + n + ' spirit' + (n === 1 ? '' : 's')) + tile('Spirit shards spent', fmt(spent), pct + '% of ' + fmt(all)) + tile('Spirits maxed', maxed + ' / ' + n) +
           '<div class="tile own"><label class="k" for="have">Spirit shards owned</label><div class="stepper"><button class="nb minus" type="button" data-have="-10" aria-label="Lower spirit shards owned"' + (s.have <= 0 ? ' disabled' : '') + '>−</button>' +
             '<input id="have" class="w" type="number" min="0" inputmode="numeric" value="' + s.have + '" data-inhave="1"><button class="nb plus" type="button" data-have="10" aria-label="Raise spirit shards owned">+</button></div></div></div>' +
         '<div class="costbar"><span class="cl">Cost per spirit</span><span class="chip"><i>Lv 1–20</i><b>' + fmt(range(0, 20)) + '</b></span><span class="chip"><i>Lv 21–50</i><b>' + fmt(range(20, 50)) + '</b></span><span class="chip"><i>Lv 51–100</i><b>' + fmt(range(50, 100)) + '</b></span>' +
           '<span class="chip tot"><i>Level 0 → 100</i><b>' + fmt(TOTAL) + ' spirit shards</b></span></div>' +
-        '<div class="sec head2">Heroic spirits <button class="mx" type="button" data-act="maxall">Max all</button><button class="mx ghost" type="button" data-act="clearall">Clear all</button></div>' +
-        '<div class="rlist">' + s.l.map(card).join('') + '</div>' +
-        '<p class="note">Set each spirit\'s level with the stepper, the slider or by tapping a level range (tap a finished range\'s card to set the level to the end of it; tap the last finished range again to step back). Upgrades cost Spirit Shards.</p></div>';
+        (n ? '<div class="sec head2">Heroic spirits <button class="mx" type="button" data-act="maxall">Max all</button><button class="mx ghost" type="button" data-act="clearall">Clear all</button></div>' : '');
     }
-    function setL(i, v) { state.l[i] = clamp(v, 0, MAXL); save(); render(); }
+    function render() {
+      ws.innerHTML = '<div class="ws"><div id="top">' + top() + '</div><div class="rlist">' + (state.n ? ls2() : '<p class="note">No spirits yet. Raise “How many spirits” above.</p>') + '</div>' +
+        '<p class="note">Drag the slider to set each spirit\'s level (it updates live) and use − / + for single levels. Upgrades cost Spirit Shards.</p></div>';
+    }
+    function ls2() { var h = ''; for (var i = 0; i < state.n; i++) h += card(i); return h; }
+    // update just the numbers, leave the slider being dragged alone
+    function live(i) {
+      $('#top').innerHTML = top();
+      var box = ws.querySelector('[data-info="' + i + '"]'); if (box) box.innerHTML = info(i);
+      var inp = ws.querySelector('[data-inlv="' + i + '"]'); if (inp && document.activeElement !== inp) inp.value = state.l[i];
+    }
+    function setL(i, v, noRender) {
+      state.l[i] = clamp(v, 0, MAXL); save();
+      if (noRender) { live(i); return; }
+      var sl = ws.querySelector('[data-slide="' + i + '"]'); if (sl) sl.value = state.l[i]; live(i);
+    }
     ws.addEventListener('click', function (e) {
       var b = e.target.closest('button'); if (!b || b.disabled) return;
-      if (b.dataset.band) { var p = b.dataset.band.split(':'), i = Number(p[0]), bd = BANDS[Number(p[1])]; setL(i, state.l[i] === bd[1] ? bd[0] - 1 : bd[1]); return; }
       if (b.dataset.lv) { var q = b.dataset.lv.split(':'); setL(Number(q[0]), state.l[Number(q[0])] + Number(q[1])); return; }
       if (b.dataset.max) { setL(Number(b.dataset.max), MAXL); return; }
       if (b.dataset.clr) { setL(Number(b.dataset.clr), 0); return; }
-      if (b.dataset.have) { state.have = clamp(state.have + Number(b.dataset.have), 0, 99999999); save(); render(); return; }
-      if (b.dataset.act === 'maxall') { state.l = state.l.map(function () { return MAXL; }); save(); render(); return; }
-      if (b.dataset.act === 'clearall') { state.l = state.l.map(function () { return 0; }); save(); render(); }
+      if (b.dataset.n) { state.n = clamp(state.n + Number(b.dataset.n), 0, MAXS); save(); render(); return; }
+      if (b.dataset.have) { state.have = clamp(state.have + Number(b.dataset.have), 0, 99999999); save(); $('#top').innerHTML = top(); return; }
+      if (b.dataset.act === 'maxall') { for (var i = 0; i < state.n; i++) state.l[i] = MAXL; save(); render(); return; }
+      if (b.dataset.act === 'clearall') { for (var j = 0; j < state.n; j++) state.l[j] = 0; save(); render(); }
     });
+    ws.addEventListener('input', function (e) { var t = e.target; if (t.dataset.slide !== undefined) setL(Number(t.dataset.slide), parseInt(t.value, 10) || 0, true); });
     ws.addEventListener('change', function (e) {
       var t = e.target;
       if (t.dataset.inhave) { state.have = clamp(parseInt(t.value, 10) || 0, 0, 99999999); save(); render(); }
-      else if (t.dataset.inlv !== undefined) setL(Number(t.dataset.inlv), parseInt(t.value, 10) || 0);
-      else if (t.dataset.slide !== undefined) setL(Number(t.dataset.slide), parseInt(t.value, 10) || 0);
+      else if (t.dataset.inn) { state.n = clamp(parseInt(t.value, 10) || 0, 0, MAXS); save(); render(); }
+      else if (t.dataset.inlv !== undefined) { var i = Number(t.dataset.inlv); setL(i, parseInt(t.value, 10) || 0); t.value = state.l[i]; }
     });
     var toastT;
     function toast(m) { var t = $('#toast'); t.textContent = m; t.classList.add('show'); clearTimeout(toastT); toastT = setTimeout(function () { t.classList.remove('show'); }, 2200); }
