@@ -1,0 +1,4 @@
+/* App-wide base styles (the per-page look lives next to each page) */
+* { margin: 0; padding: 0; box-sizing: border-box; }
+body { font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; background: #070711; color: #fff; min-height: 100vh; line-height: 1.5; overflow-x: hidden; }
+.page { padding: 24px 16px 110px; }

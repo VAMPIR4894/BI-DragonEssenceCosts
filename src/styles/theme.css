@@ -1,0 +1,176 @@
+/* Shared look for all calculators: black, frosted glass, purple accents (drive-uploader style) */
+:root {
+  --accent: #a259f7;
+  --accent-2: #7c3aed;
+  --accent-3: #c084fc;
+  --accent-rgb: 162, 89, 247;
+  --text-main: #f3eaff;
+  --text-muted: #9a8fb5;
+  --glass: rgba(14, 6, 28, 0.55);
+  --glass-border: rgba(162, 89, 247, 0.28);
+}
+html { background: #000; }
+body {
+  font-family: 'Syne', -apple-system, 'Segoe UI', sans-serif !important;
+  background: #000 !important;
+  color: var(--text-main) !important;
+  position: relative;
+}
+.container, .layout { position: relative; z-index: 2; }
+.mono, td, th, input[type=number], .sum-head b, .res b { font-family: 'DM Mono', ui-monospace, monospace; }
+
+/* Particles + soft purple spotlight */
+#bg-particles { position: fixed; inset: 0; overflow: hidden; pointer-events: none; z-index: 0; }
+#bg-particles i { position: absolute; border-radius: 50%; animation: float linear infinite; }
+#bg-particles::before {
+  content: ''; position: absolute; top: -220px; left: 50%; transform: translateX(-50%);
+  width: 900px; height: 520px; border-radius: 50%;
+  background: radial-gradient(ellipse, rgba(88, 28, 160, 0.55) 0%, rgba(48, 12, 100, 0.28) 42%, transparent 70%);
+}
+@keyframes float {
+  0%, 100% { transform: translateY(0) translateX(0); }
+  25% { transform: translateY(-20px) translateX(10px); }
+  50% { transform: translateY(-10px) translateX(-10px); }
+  75% { transform: translateY(-30px) translateX(5px); }
+}
+@media (prefers-reduced-motion: reduce) { #bg-particles i { animation: none; } }
+
+/* Headings: Orbitron logo-style gradient */
+h1 {
+  font-family: 'Orbitron', 'Syne', sans-serif !important;
+  text-transform: uppercase; letter-spacing: 0.08em; padding: 0 70px;
+  font-size: clamp(1.1rem, 2.4vw, 1.7rem) !important;
+  background: linear-gradient(90deg, #f3eaff 0%, var(--accent) 100%) !important;
+  -webkit-background-clip: text !important; background-clip: text !important;
+  -webkit-text-fill-color: transparent !important;
+}
+h1::after { background: linear-gradient(90deg, transparent, var(--accent), transparent) !important; }
+
+/* Glass cards */
+.panel, .card, details.breakdown, .summary, .footer, .bi-card, .toast {
+  background: var(--glass) !important;
+  border: 0.5px solid var(--glass-border) !important;
+  -webkit-backdrop-filter: blur(24px); backdrop-filter: blur(24px);
+}
+.panel { border-radius: 22px !important; animation: none !important; box-shadow: 0 30px 80px rgba(0,0,0,.7), 0 0 0 0.5px rgba(var(--accent-rgb), .08); }
+.bi-card { background: rgba(var(--accent-rgb), 0.06) !important; }
+.summary { box-shadow: 0 0 30px rgba(var(--accent-rgb), .22) !important; }
+.summary.done { border-color: #c4b5fd !important; box-shadow: 0 0 30px rgba(196,181,253,.3) !important; }
+input[type=number] { background: rgba(0,0,0,.35) !important; border: 0.5px solid rgba(255,255,255,.1) !important; color: var(--text-main) !important; }
+input[type=number]:focus { border-color: var(--accent) !important; box-shadow: 0 0 0 2px rgba(var(--accent-rgb), .25) !important; }
+
+/* Buttons: purple gradient with white text */
+button { color: #fff !important; background: linear-gradient(135deg, var(--accent), var(--accent-2)) !important; text-shadow: none; }
+button:hover { background: linear-gradient(135deg, var(--accent-3), var(--accent)) !important; }
+button.secondary { background: rgba(10, 4, 20, 0.7) !important; color: #fff !important; border: 1px solid rgba(var(--accent-rgb), .35) !important; }
+button.secondary:hover { background: rgba(var(--accent-rgb), .18) !important; }
+.tab { background: rgba(var(--accent-rgb), 0.08) !important; color: var(--accent-3) !important; border: 1px solid rgba(var(--accent-rgb), .45) !important; }
+.tab[aria-selected="true"] { background: linear-gradient(135deg, var(--accent), var(--accent-2)) !important; color: #fff !important; border-color: var(--accent) !important; }
+.number-btn.minus { background: linear-gradient(135deg, #4c2a85, #2f1858) !important; }
+.number-btn.plus { background: linear-gradient(135deg, var(--accent), var(--accent-2)) !important; }
+.number-btn:disabled, .max-btn:disabled { opacity: .3; }
+.max-btn { background: linear-gradient(135deg, #8b3dff, #5b21b6) !important; }
+.sum-bar .fill { background: linear-gradient(90deg, var(--accent-2), var(--accent-3)) !important; }
+
+/* Nav pills */
+.nav a { color: var(--accent-3) !important; border-color: rgba(var(--accent-rgb), .4) !important; background: rgba(10,4,20,.5); }
+.nav a:hover, .nav a[aria-current] { background: rgba(var(--accent-rgb), .22) !important; border-color: var(--accent) !important; color: #fff !important; }
+
+@media (max-width: 1024px) { h1 { padding: 0; } }
+
+/* Faction cards keep their own colours (league blue, horde red, nature green) */
+.faction-card { background: linear-gradient(135deg, rgba(var(--f), 0.16), rgba(0, 0, 0, 0.55)) !important; border: 2px solid rgba(var(--f), 0.7) !important; }
+.faction-head { background: transparent !important; color: var(--fl) !important; }
+.faction-head:hover { background: rgba(var(--f), 0.1) !important; }
+.faction-actions button { background: rgba(10, 4, 20, 0.7) !important; border: 1px solid rgba(var(--f), 0.45) !important; }
+.faction-actions button:hover { background: rgba(var(--f), 0.2) !important; }
+/* Inner controls of a faction card follow that faction's colour too */
+.faction-card .number-btn.plus, .faction-card .max-btn { background: linear-gradient(135deg, rgb(var(--f)), rgba(var(--f), 0.55)) !important; }
+.faction-card .number-btn.minus { background: rgba(var(--f), 0.28) !important; }
+.faction-card .grp { color: var(--fl) !important; border-bottom-color: rgba(var(--f), 0.35) !important; }
+.faction-card input[type=number]:focus { border-color: rgb(var(--f)) !important; box-shadow: 0 0 0 2px rgba(var(--f), 0.25) !important; }
+.faction-card .rrow { border-bottom-color: rgba(var(--f), 0.15) !important; }
+
+/* ---------- Bottom dock ---------- */
+body { padding-bottom: 110px !important; }
+.dock {
+  position: fixed; left: 50%; bottom: 14px; transform: translateX(-50%); z-index: 150;
+  display: flex; align-items: flex-end; gap: 8px; height: 62px; padding: 8px 10px; width: max-content; max-width: calc(100vw - 12px);
+  background: rgba(14, 6, 28, 0.6); border: 0.5px solid var(--glass-border); border-radius: 18px;
+  -webkit-backdrop-filter: blur(24px); backdrop-filter: blur(24px);
+  box-shadow: 0 10px 40px rgba(0, 0, 0, .6), 0 0 24px rgba(var(--accent-rgb), .15);
+}
+.dock-icon {
+  position: relative; display: flex; align-items: center; justify-content: center; flex: none;
+  border-radius: 50%; text-decoration: none; background: rgba(var(--accent-rgb), .14);
+  border: 0.5px solid rgba(var(--accent-rgb), .35); transition: background .15s, border-color .15s;
+}
+.dock-icon:hover, .dock-icon:focus-visible { background: rgba(var(--accent-rgb), .32); border-color: var(--accent); outline: none; }
+.dock-icon .ico { line-height: 0; color: var(--accent-3); display: flex; }
+.dock-icon .ico svg { width: 1em; height: 1em; }
+.dock-icon:hover .ico, .dock-icon[aria-current] .ico { color: #fff; }
+.dock-icon[aria-current] { background: rgba(var(--accent-rgb), .3); border-color: var(--accent); }
+.dock-icon[aria-current]::after { content: ''; position: absolute; bottom: -7px; width: 4px; height: 4px; border-radius: 50%; background: var(--accent-3); }
+.dock-icon .tip {
+  position: absolute; bottom: calc(100% + 12px); left: 50%; transform: translateX(-50%) translateY(4px);
+  white-space: nowrap; padding: 4px 10px; font-size: 12px; font-weight: 600; color: #fff;
+  background: rgba(14, 6, 28, .92); border: 0.5px solid var(--glass-border); border-radius: 8px;
+  opacity: 0; pointer-events: none; transition: opacity .15s, transform .15s;
+}
+.dock-icon:hover .tip, .dock-icon:focus-visible .tip { opacity: 1; transform: translateX(-50%) translateY(0); }
+.summary { bottom: 92px !important; }
+.toast { bottom: 96px !important; }
+@media (min-width: 1100px) { .summary { bottom: auto !important; } }
+
+/* Cursor glow overlay: full-screen, never blocks clicks, sits under the dock */
+.glow-cursor { position: fixed; inset: 0; z-index: 140; pointer-events: none; overflow: hidden; }
+.glow-cursor__canvas { position: absolute; inset: 0; display: block; width: 100%; height: 100%; pointer-events: none; user-select: none; }
+
+/* VAMPIR badge: fixed bottom-right on every page */
+.credit {
+  position: fixed !important; top: auto !important; left: auto !important;
+  right: 16px !important; bottom: 16px !important; margin: 0 !important; width: auto !important;
+  z-index: 145; display: block !important;
+  background: rgba(14, 6, 28, 0.6) !important; border: 0.5px solid var(--glass-border) !important;
+  -webkit-backdrop-filter: blur(12px); backdrop-filter: blur(12px);
+  padding: 8px 14px; border-radius: 999px; opacity: 1;
+}
+.credit, .credit-text { font-size: 13px; font-weight: 600; }
+@media (max-width: 600px) { .credit { right: 8px !important; bottom: 14px !important; padding: 5px 9px; } .credit, .credit-text { font-size: 11px; } }
+.credit { -webkit-background-clip: border-box !important; background-clip: border-box !important; -webkit-text-fill-color: var(--accent-3) !important; color: var(--accent-3) !important; }
+/* same purple text on every page (some pages style .credit-text with their own gradient) */
+.credit .credit-text { display: flex !important; align-items: center; gap: 0.5rem; background: none !important; -webkit-background-clip: border-box !important; background-clip: border-box !important; -webkit-text-fill-color: var(--accent-3) !important; color: var(--accent-3) !important; }
+.credit .credit-text > span { -webkit-text-fill-color: var(--accent-3) !important; color: var(--accent-3) !important; background: none !important; }
+/* the vampire emoji as a purple silhouette to match the text */
+.credit .credit-text > span:first-child { -webkit-text-fill-color: transparent !important; color: transparent !important; text-shadow: 0 0 0 var(--accent-3); }
+
+/* ================= Colour tokens: four identities =================
+   Purple = app/global. League/Horde/Nature each own their panels. */
+:root {
+  --purple-primary: #a855f7; --purple-secondary: #9333ea; --purple-highlight: #c084fc;
+  --purple-bg: rgba(168,85,247,.10); --purple-border: rgba(168,85,247,.25); --purple-glow: rgba(168,85,247,.20);
+
+  --league-primary: #3b82f6; --league-secondary: #2563eb; --league-highlight: #60a5fa;
+  --league-bg: rgba(59,130,246,.10); --league-border: rgba(59,130,246,.25); --league-glow: rgba(59,130,246,.20);
+
+  --horde-primary: #ef4444; --horde-secondary: #dc2626; --horde-highlight: #f87171;
+  --horde-bg: rgba(239,68,68,.10); --horde-border: rgba(239,68,68,.25); --horde-glow: rgba(239,68,68,.20);
+
+  --nature-primary: #22c55e; --nature-secondary: #16a34a; --nature-highlight: #4ade80;
+  --nature-bg: rgba(34,197,94,.10); --nature-border: rgba(34,197,94,.25); --nature-glow: rgba(34,197,94,.20);
+}
+/* Inside a faction panel the accent IS the faction colour, so nothing there falls back to purple */
+.faction-card.league { --f: 59, 130, 246;  --fl: var(--league-highlight); --accent: var(--league-primary); --accent-2: var(--league-secondary); --accent-3: var(--league-highlight); --accent-rgb: 59,130,246; }
+.faction-card.horde  { --f: 239, 68, 68;   --fl: var(--horde-highlight);  --accent: var(--horde-primary);  --accent-2: var(--horde-secondary);  --accent-3: var(--horde-highlight);  --accent-rgb: 239,68,68; }
+.faction-card.nature { --f: 34, 197, 94;   --fl: var(--nature-highlight); --accent: var(--nature-primary); --accent-2: var(--nature-secondary); --accent-3: var(--nature-highlight); --accent-rgb: 34,197,94; }
+.faction-card { border-color: rgba(var(--f), .55) !important; box-shadow: 0 0 26px rgba(var(--f), .20), inset 0 1px 0 rgba(255,255,255,.05) !important; }
+.faction-card .faction-head .mini > div, .faction-card .mini > div { background: linear-gradient(90deg, rgb(var(--f)), var(--fl)) !important; }
+.faction-card .faction-head:hover { background: rgba(var(--f), .10) !important; }
+.faction-card button:hover { background: rgba(var(--f), .25) !important; }
+.faction-card .number-btn.plus:hover, .faction-card .max-btn:hover { background: linear-gradient(135deg, var(--fl), rgb(var(--f))) !important; }
+.faction-card th { background: rgba(var(--f), .12) !important; color: var(--fl) !important; }
+.faction-card summary, .faction-card label { color: var(--fl) !important; }
+
+.thsave-toast { position: fixed; left: 50%; bottom: 100px; transform: translateX(-50%); z-index: 400; padding: 10px 18px; border-radius: 12px; background: #171b35; color: #fff; border: 1px solid rgba(168,85,247,.45); box-shadow: 0 8px 30px rgba(0,0,0,.5); font-size: 14px; transition: opacity .4s; }
+.thsave-toast.out { opacity: 0; }
+.save-row { display: flex; gap: 10px; justify-content: center; margin-top: 22px; flex-wrap: wrap; }

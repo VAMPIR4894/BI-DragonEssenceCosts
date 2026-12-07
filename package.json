@@ -1,22 +1,29 @@
 {
-  "name": "bi-dragonessencecosts",
-  "version": "1.0.0",
-  "description": "Brilliance Institute Dragon Essence (DE) Calculator for calculating research upgrade costs",
-  "main": "index.html",
+  "name": "thcalc",
+  "private": true,
+  "version": "2.0.0",
+  "description": "TopHeroes calculators (Brilliance Institute, Gear, Factions, Unique Weapons, Relics, Heroic Spirits, Heroic Trial)",
+  "type": "module",
   "scripts": {
-    "dev": "vercel dev",
-    "build": "echo 'Static site - no build needed'",
-    "start": "vercel dev"
+    "dev": "vite",
+    "build": "tsc --noEmit && vite build",
+    "preview": "vite preview",
+    "test": "vitest run",
+    "typecheck": "tsc --noEmit"
   },
-  "keywords": [
-    "calculator",
-    "dragon-essence",
-    "brilliance-institute",
-    "game-tool"
-  ],
-  "author": "VAMPIR",
   "license": "MIT",
+  "author": "VAMPIR",
+  "dependencies": {
+    "react": "^19.3.1",
+    "react-dom": "^19.3.1",
+    "react-router-dom": "^7.18.7"
+  },
   "devDependencies": {
-    "vercel": "latest"
+    "@types/react": "^19.3.3",
+    "@types/react-dom": "^19.3.0",
+    "@vitejs/plugin-react": "^6.3.1",
+    "typescript": "^7.0.2",
+    "vite": "^8.4.1",
+    "vitest": "^4.1.12"
   }
 }
