@@ -146,9 +146,46 @@
     .bar i { display: block; height: 100%; background: linear-gradient(90deg, rgba(var(--c), .6), rgb(var(--c))); transition: width .25s; }
     .hbox input.w { width: 110px !important; }
     .hrow { grid-template-columns: minmax(130px, 1fr) auto auto auto; } .hlist { grid-template-columns: repeat(auto-fill, minmax(460px, 1fr)); }
+    .tabs { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-bottom: 14px; }
+    .tab { padding: 16px 14px; font-size: 17px; background: rgba(162, 89, 247, 0.08); color: var(--accent); border: 2px solid rgba(162, 89, 247, 0.5); box-shadow: none; text-shadow: none; }
+    .tab:hover { background: rgba(162, 89, 247, 0.18); border-color: var(--accent); transform: none; box-shadow: none; }
+    .tab[aria-selected="true"] { background: linear-gradient(135deg, var(--accent), var(--accent-2)); color: #000; border-color: var(--accent); }
+    .ws { animation: none !important; }
+    .tiles4 { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 12px; margin-bottom: 14px; }
+    .tiles4 .tile { display: flex; flex-direction: column; justify-content: center; }
+    .tile.own .k { display: block; margin-bottom: 6px; }
+    .tile.own .stepper input.w { width: 100% !important; min-width: 0; flex: 1; }
+    .costbar { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; padding: 10px 14px; margin-bottom: 22px; border-radius: 14px; background: rgba(0,0,0,.28); border: 1px solid rgba(var(--c), .22); }
+    .costbar .cl { font-size: 11px; letter-spacing: .08em; text-transform: uppercase; color: var(--ch); margin-right: 6px; }
+    .chip { display: inline-flex; align-items: baseline; gap: 8px; padding: 6px 12px; border-radius: 10px; background: rgba(255,255,255,.05); border: 1px solid rgba(255,255,255,.1); }
+    .chip i { font-style: normal; font-size: 12px; color: #b9bad3; } .chip b { font-size: 14px; font-variant-numeric: tabular-nums; }
+    .chip.tot { margin-left: auto; border-color: rgba(var(--c), .5); background: rgba(var(--c), .12); } .chip.tot i { color: var(--ch); }
+    @media (max-width: 900px) { .tiles4 { grid-template-columns: repeat(2, minmax(0, 1fr)); } .chip.tot { margin-left: 0; } }
+    .slist { display: grid; gap: 12px; margin-bottom: 8px; }
+    .scard { padding: 14px 16px; border-radius: 16px; background: rgba(255,255,255,.03); border: 1px solid rgba(255,255,255,.08); }
+    .scard:hover { border-color: rgba(var(--c), .35); }
+    .scard.locked { opacity: .5; }
+    .sch { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; margin-bottom: 12px; }
+    .sch .hn { margin-right: auto; }
+    .sch .hn b { font-size: 16px; }
+    .stars { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 10px; }
+    .sb { padding: 10px; border-radius: 12px; background: rgba(0,0,0,.3); border: 1px solid rgba(255,255,255,.08); }
+    .sb.full { border-color: #facc15; background: rgba(250,204,21,.07); }
+    .sbh { display: flex; justify-content: space-between; align-items: baseline; margin-bottom: 8px; }
+    .sbh b { font-size: 16px; color: #facc15; } .sbh span { font-size: 11px; color: #9a9bb8; }
+    .sb.full .sbh span { color: #4ade80; }
+    .pips { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 5px; }
+    button.pip { height: 38px; padding: 0 !important; border-radius: 8px !important; font: inherit; font-size: 12px; font-weight: 600; cursor: pointer; color: #9a9bb8 !important; background: rgba(255,255,255,.05) !important; border: 1px solid rgba(255,255,255,.12) !important; box-shadow: none !important; transform: none !important; text-shadow: none !important; }
+    button.pip:hover:not(:disabled) { border-color: rgba(var(--c), .8) !important; color: #fff !important; }
+    button.pip.done { background: linear-gradient(135deg, rgb(var(--c)), rgba(var(--c), .6)) !important; color: #fff !important; border-color: rgb(var(--c)) !important; }
+    button.pip.next { border-color: #facc15 !important; color: #facc15 !important; box-shadow: 0 0 0 1px #facc15 !important; }
+    button.pip:disabled { cursor: default; }
+    @media (max-width: 900px) { .stars { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+    @media (max-width: 480px) { .stars { grid-template-columns: 1fr; } }
     .top { display: grid; grid-template-columns: minmax(0, 1fr) 340px; gap: 24px; align-items: start; margin-bottom: 20px; }
     .top .tiles { margin-bottom: 16px; }
     @media (max-width: 900px) { .top { grid-template-columns: 1fr; } }
+    .hrow .htr { margin-top: 2px; }
     .hrow .of.nx { font-size: 11px; color: var(--ch); }
     @media (max-width: 560px) { .hlist { grid-template-columns: 1fr; } .hrow { grid-template-columns: 1fr 1fr; } .hn { grid-column: 1 / -1; } }
   </style>
@@ -158,7 +195,11 @@
 <body>
   <div class="container">
     <h1>Unique Weapons</h1>
-    <p class="small">Track the unique weapon level (0–20) of your 6 heroes and see how many UW shards are left.</p>
+    <p class="small">Track the unique weapon level (0–20) and star upgrades of your 6 heroes, and see the UW shards and Meteoric Iron left.</p>
+    <div class="tabs" role="tablist" aria-label="Unique weapon sections">
+      <button class="tab" role="tab" data-tab="lv" aria-selected="true" type="button">Weapon levels</button>
+      <button class="tab" role="tab" data-tab="st" aria-selected="false" tabindex="-1" type="button">Star upgrades</button>
+    </div>
     <div class="toolbar" role="group" aria-label="Share and save">
       <div class="tb-group">
         <button class="tb-btn" id="shareBtn" type="button"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="18" cy="5" r="3"/><circle cx="6" cy="12" r="3"/><circle cx="18" cy="19" r="3"/><path d="M8.6 10.6l6.8-4M8.6 13.4l6.8 4"/></svg><span>Share link</span></button>
@@ -177,14 +218,22 @@
     var clamp = function (v, lo, hi) { return Math.min(hi, Math.max(lo, v)); };
     var fmt = function (n) { return n.toLocaleString(); };
     var range = function (a, b) { var x = 0; for (var i = a; i < b; i++) x += UW[i]; return x; };   // shards to go from level a to level b
+    // Meteoric Iron to upgrade the UW star level: 5 stars x 5 prongs = 25 steps (total 2,385). Unlocks once the weapon is level 20.
+    var IRON = [5, 10, 10, 20, 20, 20, 30, 30, 60, 60, 80, 80, 100, 100, 120, 120, 140, 140, 160, 160, 160, 180, 180, 200, 200];
+    var P_N = IRON.length;
+    var ironRange = function (a, b) { var x = 0; for (var i = a; i < b; i++) x += IRON[i]; return x; };
+    var prongName = function (p) { return Math.floor(p / 5) + 1 + '★ ' + (p % 5 + 1) + '/5'; };
     var HEROES = 6;
-    var DEFAULT = { h: [0, 0, 0, 0, 0, 0], have: 0 };
+    var DEFAULT = { tab: 'lv', h: [0, 0, 0, 0, 0, 0], p: [0, 0, 0, 0, 0, 0], have: 0, haveIron: 0 };
     var state = {};
     function sanitize(s) {
       s = s && typeof s === 'object' ? s : {};
-      var h = [];
-      for (var i = 0; i < HEROES; i++) h.push(clamp(parseInt(Array.isArray(s.h) ? s.h[i] : 0, 10) || 0, 0, N));
-      return { h: h, have: clamp(parseInt(s.have, 10) || 0, 0, 99999999) };
+      var h = [], p = [];
+      for (var i = 0; i < HEROES; i++) {
+        var lv = clamp(parseInt(Array.isArray(s.h) ? s.h[i] : 0, 10) || 0, 0, N);
+        h.push(lv); p.push(lv >= N ? clamp(parseInt(Array.isArray(s.p) ? s.p[i] : 0, 10) || 0, 0, P_N) : 0);   // stars unlock at level 20
+      }
+      return { tab: s.tab === 'st' ? 'st' : 'lv', h: h, p: p, have: clamp(parseInt(s.have, 10) || 0, 0, 99999999), haveIron: clamp(parseInt(s.haveIron, 10) || 0, 0, 99999999) };
     }
     function save() { try { localStorage.setItem(KEY, JSON.stringify(state)); } catch (e) {} }
     function load() {
@@ -196,47 +245,97 @@
     var $ = function (s) { return document.querySelector(s); };
     var ws = $('#ws');
 
-    function mini(i, val) {
-      return '<span class="mini"><button class="nb minus" type="button" data-i="' + i + '" data-d="-1" aria-label="Lower hero ' + (i + 1) + ' level"' + (val <= 0 ? ' disabled' : '') + '>−</button>' +
-        '<input id="h' + i + '" type="number" min="0" max="' + N + '" inputmode="numeric" value="' + val + '" data-in="' + i + '" aria-label="Hero ' + (i + 1) + ' unique weapon level">' +
-        '<button class="nb plus" type="button" data-i="' + i + '" data-d="1" aria-label="Raise hero ' + (i + 1) + ' level"' + (val >= N ? ' disabled' : '') + '>+</button></span>';
+    function mini(i, val, kind, max) {
+      var k = kind || 'h', what = k === 'p' ? 'star prongs' : 'level';
+      return '<span class="mini"><button class="nb minus" type="button" data-k="' + k + '" data-i="' + i + '" data-d="-1" aria-label="Lower hero ' + (i + 1) + ' ' + what + '"' + (val <= 0 ? ' disabled' : '') + '>−</button>' +
+        '<input id="' + k + i + '" type="number" min="0" max="' + (max || N) + '" inputmode="numeric" value="' + val + '" data-k="' + k + '" data-in="' + i + '" aria-label="Hero ' + (i + 1) + ' unique weapon ' + what + '">' +
+        '<button class="nb plus" type="button" data-k="' + k + '" data-i="' + i + '" data-d="1" aria-label="Raise hero ' + (i + 1) + ' ' + what + '"' + (val >= (max || N) ? ' disabled' : '') + '>+</button></span>';
     }
     function render() {
       var s = state, left = s.h.map(function (l) { return range(l, N); }), all = left.reduce(function (a, b) { return a + b; }, 0), missing = Math.max(0, all - s.have);
       var spent = s.h.reduce(function (a, l) { return a + range(0, l); }, 0), pct = Math.round(spent / (range(0, N) * HEROES) * 100);
       var maxed = s.h.filter(function (l) { return l >= N; }).length;
+      var ironLeft = s.p.reduce(function (a, p) { return a + ironRange(p, P_N); }, 0), ironMissing = Math.max(0, ironLeft - s.haveIron);
+      var ironSpent = s.p.reduce(function (a, p) { return a + ironRange(0, p); }, 0);
+      var ironPct = Math.round(s.p.reduce(function (a, p) { return a + ironRange(0, p); }, 0) / (ironRange(0, P_N) * HEROES) * 100);
       var tile = function (k, v, sub) { return '<div class="tile"><div class="k">' + k + '</div><div class="v">' + v + (sub ? ' <small>' + sub + '</small>' : '') + '</div></div>'; };
-      var rows = s.h.map(function (l, i) {
-        return '<div class="hrow"><div class="hn"><b>Hero ' + (i + 1) + '</b><span>' + (l >= N ? 'Maxed ✓' : fmt(left[i]) + ' shards left') + '</span></div>' +
-          '<div class="hc"><label>Level</label>' + mini(i, l) + '<span class="of">/ ' + N + '</span></div>' +
-          '<span class="of nx">' + (l >= N ? '' : 'Next: Lv ' + (l + 1) + ' (' + UW[l] + ')') + '</span>' +
-          '<button class="mx" type="button" data-max="' + i + '"' + (l >= N ? ' disabled' : '') + '>Max</button></div>';
-      }).join('');
-      ws.innerHTML = '<div class="ws"><div class="ws-head"><div><h2>Unique weapons</h2><div class="sub">' + HEROES + ' heroes · ' + maxed + ' maxed · ' + pct + '% of the shards spent</div></div></div>' +
-        '<div class="bar" aria-hidden="true"><i style="width:' + pct + '%"></i></div>' +
-        '<div class="top"><div><div class="sec">Still needed</div><div class="tiles">' +
-          tile('Total shards left', fmt(all), 'for ' + HEROES + ' heroes') + tile('Still missing', fmt(missing), 'after your ' + fmt(s.have)) +
-          tile('Heroes maxed', maxed + ' / ' + HEROES) + '</div>' +
-        '<div class="inputs"><div class="hbox"><label for="have">UW shards owned</label><div class="stepper"><button class="nb minus" type="button" data-have="-100" aria-label="Lower shards owned"' + (s.have <= 0 ? ' disabled' : '') + '>−</button>' +
-          '<input id="have" class="w" type="number" min="0" inputmode="numeric" value="' + s.have + '" data-inhave="1"><button class="nb plus" type="button" data-have="100" aria-label="Raise shards owned">+</button></div></div></div></div>' +
-        '<div><div class="sec">Cost per weapon</div><div class="card"><h3>⚔️ By level range</h3>' +
-          [[0, 5], [5, 10], [10, 15], [15, 20]].map(function (r) { return '<div class="row"><span>Levels ' + (r[0] + 1) + '–' + r[1] + '</span><span>' + fmt(range(r[0], r[1])) + ' shards</span></div>'; }).join('') +
-          '<div class="row total"><span>Total to max</span><span>' + fmt(range(0, N)) + ' shards</span></div></div></div></div>' +
-        '<div class="sec head2">Heroes <button class="mx" type="button" data-act="maxall">Max all</button><button class="mx ghost" type="button" data-act="clearall">Clear all</button></div>' +
-        '<div class="hlist">' + rows + '</div>' +
-        '<p class="note">Costs rise a lot after level 15. Level 0 means the weapon is not upgraded yet.</p></div>';
+      var owned = function (id, label, val, step, attr) {
+        return '<div class="tile own"><label class="k" for="' + id + '">' + label + '</label><div class="stepper"><button class="nb minus" type="button" data-' + attr + '="-' + step + '" aria-label="Lower ' + label + '"' + (val <= 0 ? ' disabled' : '') + '>−</button>' +
+          '<input id="' + id + '" class="w" type="number" min="0" inputmode="numeric" value="' + val + '" data-in' + attr + '="1"><button class="nb plus" type="button" data-' + attr + '="' + step + '" aria-label="Raise ' + label + '">+</button></div></div>';
+      };
+      Array.prototype.forEach.call(document.querySelectorAll('.tab'), function (t) { var on = t.dataset.tab === s.tab; t.setAttribute('aria-selected', String(on)); t.tabIndex = on ? 0 : -1; });
+      var html;
+      if (s.tab === 'lv') {
+        var rows = s.h.map(function (l, i) {
+          return '<div class="hrow"><div class="hn"><b>Hero ' + (i + 1) + '</b><span>' + (l >= N ? 'Maxed ✓' : fmt(left[i]) + ' shards left') + '</span></div>' +
+            '<div class="hc"><label>Level</label>' + mini(i, l) + '<span class="of">/ ' + N + '</span></div>' +
+            '<span class="of nx">' + (l >= N ? '' : 'Next: Lv ' + (l + 1) + ' (' + UW[l] + ')') + '</span>' +
+            '<button class="mx" type="button" data-max="' + i + '"' + (l >= N ? ' disabled' : '') + '>Max</button></div>';
+        }).join('');
+        html = '<div class="ws"><div class="ws-head"><div><h2>Weapon levels</h2><div class="sub">' + HEROES + ' heroes · ' + maxed + ' maxed · ' + pct + '% of the shards spent</div></div></div>' +
+          '<div class="bar" aria-hidden="true"><i style="width:' + pct + '%"></i></div>' +
+          '<div class="sec">Still needed</div><div class="tiles4">' +
+            tile('Shards left', fmt(all), s.have ? fmt(missing) + ' missing after your ' + fmt(s.have) : 'for ' + HEROES + ' heroes') + tile('Shards spent', fmt(spent), pct + '% of ' + fmt(range(0, N) * HEROES)) + tile('Heroes maxed', maxed + ' / ' + HEROES) +
+            owned('have', 'UW shards owned', s.have, 100, 'have') + '</div>' +
+          '<div class="costbar"><span class="cl">Cost per weapon</span>' +
+            [[0, 5], [5, 10], [10, 15], [15, 20]].map(function (r) { return '<span class="chip"><i>Lv ' + (r[0] + 1) + '–' + r[1] + '</i><b>' + fmt(range(r[0], r[1])) + '</b></span>'; }).join('') +
+            '<span class="chip tot"><i>Total to max</i><b>' + fmt(range(0, N)) + ' shards</b></span></div>' +
+          '<div class="sec head2">Heroes <button class="mx" type="button" data-act="maxall">Max all</button><button class="mx ghost" type="button" data-act="clearall">Clear all</button></div>' +
+          '<div class="hlist">' + rows + '</div>' +
+          '<p class="note">Costs rise a lot after level 15. Level 0 means the weapon is not upgraded yet. Star upgrades unlock at level 20.</p></div>';
+      } else {
+        var rows2 = s.h.map(function (l, i) {
+          var p = s.p[i], open = l >= N, stars = '';
+          for (var st = 0; st < 5; st++) {
+            var pips = '', doneStar = p >= (st + 1) * 5;
+            for (var k = 0; k < 5; k++) {
+              var idx = st * 5 + k, cls = idx < p ? ' done' : idx === p ? ' next' : '';
+              pips += '<button class="pip' + cls + '" type="button" data-pip="' + i + ':' + idx + '"' + (open ? '' : ' disabled') + ' aria-label="Hero ' + (i + 1) + ', ' + (st + 1) + ' star prong ' + (k + 1) + ', ' + IRON[idx] + ' iron" aria-pressed="' + (idx < p) + '">' + IRON[idx] + '</button>';
+            }
+            stars += '<div class="sb' + (doneStar ? ' full' : '') + '"><div class="sbh"><b>' + (st + 1) + '★</b><span>' + (doneStar ? 'done ✓' : fmt(ironRange(st * 5, st * 5 + 5)) + ' iron') + '</span></div><div class="pips">' + pips + '</div></div>';
+          }
+          return '<div class="scard' + (open ? '' : ' locked') + '"><div class="sch"><div class="hn"><b>Hero ' + (i + 1) + '</b><span>' +
+              (!open ? '🔒 Locked · weapon level ' + l + ' / ' + N : p >= P_N ? '5★ maxed ✓' : p + ' / ' + P_N + ' prongs · ' + fmt(ironRange(p, P_N)) + ' iron left · next ' + prongName(p) + ' (' + IRON[p] + ')') + '</span></div>' +
+            (open ? '<button class="mx" type="button" data-pmax="' + i + '"' + (p >= P_N ? ' disabled' : '') + '>Max</button><button class="mx ghost" type="button" data-pclr="' + i + '"' + (p <= 0 ? ' disabled' : '') + '>Clear</button>' : '') + '</div>' +
+            '<div class="stars">' + stars + '</div></div>';
+        }).join('');
+        html = '<div class="ws"><div class="ws-head"><div><h2>Star upgrades</h2><div class="sub">Meteoric Iron · 5 stars of 5 prongs · ' + ironPct + '% of the iron spent</div></div></div>' +
+          '<div class="bar" aria-hidden="true"><i style="width:' + ironPct + '%"></i></div>' +
+          '<div class="sec">Still needed</div><div class="tiles4">' +
+            tile('Meteoric Iron left', fmt(ironLeft), s.haveIron ? fmt(ironMissing) + ' missing after your ' + fmt(s.haveIron) : 'for ' + HEROES + ' heroes') + tile('Iron spent', fmt(ironSpent), ironPct + '% of ' + fmt(ironRange(0, P_N) * HEROES)) +
+            tile('Unlocked', maxed + ' / ' + HEROES, 'heroes at level ' + N) + owned('haveIron', 'Meteoric Iron owned', s.haveIron, 10, 'haveiron') + '</div>' +
+          '<div class="costbar"><span class="cl">Cost per weapon</span>' +
+            [0, 1, 2, 3, 4].map(function (x) { return '<span class="chip"><i>' + (x + 1) + '★</i><b>' + fmt(ironRange(x * 5, x * 5 + 5)) + '</b></span>'; }).join('') +
+            '<span class="chip tot"><i>All stars</i><b>' + fmt(ironRange(0, P_N)) + ' iron</b></span></div>' +
+          '<div class="sec head2">Heroes <button class="mx" type="button" data-act="maxstars">Max all unlocked</button><button class="mx ghost" type="button" data-act="clearstars">Clear all</button></div>' +
+          '<div class="slist">' + rows2 + '</div>' +
+          '<p class="note">Star upgrades unlock once a hero\'s unique weapon is level ' + N + '. Tap a prong to mark everything up to it as done (tap the last done one to undo). Each prong shows its Meteoric Iron cost.</p></div>';
+      }
+      ws.innerHTML = html;
     }
-    function setLv(i, v) { state.h[i] = clamp(parseInt(v, 10) || 0, 0, N); save(); render(); }
+    function setLv(i, v) { state.h[i] = clamp(parseInt(v, 10) || 0, 0, N); if (state.h[i] < N) state.p[i] = 0; save(); render(); }
+    function setP(i, v) { if (state.h[i] >= N) state.p[i] = clamp(parseInt(v, 10) || 0, 0, P_N); save(); render(); }
     ws.addEventListener('click', function (e) {
       var b = e.target.closest('button'); if (!b || b.disabled) return;
-      if (b.dataset.i) { setLv(Number(b.dataset.i), state.h[Number(b.dataset.i)] + Number(b.dataset.d)); var el = document.getElementById('h' + b.dataset.i); if (el) el.focus(); return; }
+      if (b.dataset.i) {
+        var ii = Number(b.dataset.i), kk = b.dataset.k || 'h';
+        if (kk === 'p') setP(ii, state.p[ii] + Number(b.dataset.d)); else setLv(ii, state.h[ii] + Number(b.dataset.d));
+        var el = document.getElementById(kk + b.dataset.i); if (el) el.focus(); return;
+      }
+      if (b.dataset.pip) { var pp = b.dataset.pip.split(':'), hi = Number(pp[0]), ix = Number(pp[1]); setP(hi, state.p[hi] === ix + 1 ? ix : ix + 1); return; }
+      if (b.dataset.pclr) { setP(Number(b.dataset.pclr), 0); return; }
+      if (b.dataset.pmax) { setP(Number(b.dataset.pmax), P_N); return; }
+      if (b.dataset.haveiron) { state.haveIron = clamp(state.haveIron + Number(b.dataset.haveiron), 0, 99999999); save(); render(); return; }
       if (b.dataset.max) { setLv(Number(b.dataset.max), N); return; }
       if (b.dataset.have) { state.have = clamp(state.have + Number(b.dataset.have), 0, 99999999); save(); render(); return; }
+      if (b.dataset.act === 'maxstars') { state.p = state.p.map(function (p, i) { return state.h[i] >= N ? P_N : 0; }); save(); render(); return; }
+      if (b.dataset.act === 'clearstars') { state.p = state.p.map(function () { return 0; }); save(); render(); return; }
       if (b.dataset.act === 'maxall') { state.h = state.h.map(function () { return N; }); save(); render(); return; }
-      if (b.dataset.act === 'clearall') { state.h = state.h.map(function () { return 0; }); save(); render(); }
+      if (b.dataset.act === 'clearall') { state.h = state.h.map(function () { return 0; }); state.p = state.p.map(function () { return 0; }); save(); render(); }
     });
     ws.addEventListener('change', function (e) {
-      if (e.target.dataset.in !== undefined) setLv(Number(e.target.dataset.in), e.target.value);
+      if (e.target.dataset.in !== undefined) { if (e.target.dataset.k === 'p') setP(Number(e.target.dataset.in), e.target.value); else setLv(Number(e.target.dataset.in), e.target.value); }
+      else if (e.target.dataset.inhaveiron) { state.haveIron = clamp(parseInt(e.target.value, 10) || 0, 0, 99999999); save(); render(); }
       else if (e.target.dataset.inhave) { state.have = clamp(parseInt(e.target.value, 10) || 0, 0, 99999999); save(); render(); }
     });
     var toastT;
@@ -247,6 +346,7 @@
       (navigator.clipboard ? navigator.clipboard.writeText(url) : Promise.reject()).then(function () { toast('Share link copied.'); }, function () { window.prompt('Copy this link:', url); });
     });
     $('#resetBtn').addEventListener('click', function () { state = sanitize(DEFAULT); save(); render(); toast('Reset.'); });
+    document.querySelector('.tabs').addEventListener('click', function (e) { var t = e.target.closest('.tab'); if (t) { state.tab = t.dataset.tab; save(); render(); } });
     state = load(); render();
   })();
   </script>
