@@ -313,7 +313,7 @@
           tile('Spirit shards left', fmt(left), s.have ? fmt(missing) + ' missing after your ' + fmt(s.have) : 'for ' + n + ' spirit' + (n === 1 ? '' : 's')) + tile('Spirit shards spent', fmt(spent), pct + '% of ' + fmt(all)) + tile('Spirits maxed', maxed + ' / ' + n) +
           '<div class="tile own"><label class="k" for="have">Spirit shards owned</label><div class="stepper"><button class="nb minus" type="button" data-have="-10" aria-label="Lower spirit shards owned"' + (s.have <= 0 ? ' disabled' : '') + '>−</button>' +
             '<input id="have" class="w" type="number" min="0" inputmode="numeric" value="' + s.have + '" data-inhave="1"><button class="nb plus" type="button" data-have="10" aria-label="Raise spirit shards owned">+</button></div></div></div>' +
-        '<div class="costbar"><span class="cl">Cost per spirit</span><span class="chip"><i>Lv 1–20</i><b>' + fmt(range(0, 20)) + '</b></span><span class="chip"><i>Lv 21–50</i><b>' + fmt(range(20, 50)) + '</b></span><span class="chip"><i>Lv 51–100</i><b>' + fmt(range(50, 100)) + '</b></span>' +
+        '<div class="costbar"><span class="cl">Cost per spirit</span>' + [0, 25, 50, 75].map(function (lo) { return '<span class="chip"><i>Lv ' + (lo + 1) + '–' + (lo + 25) + '</i><b>' + fmt(range(lo, lo + 25)) + '</b></span>'; }).join('') +
           '<span class="chip tot"><i>Level 0 → 100</i><b>' + fmt(TOTAL) + ' spirit shards</b></span></div>' +
         (n ? '<div class="sec head2">Heroic spirits <button class="mx" type="button" data-act="maxall">Max all</button><button class="mx ghost" type="button" data-act="clearall">Clear all</button></div>' : '');
     }
