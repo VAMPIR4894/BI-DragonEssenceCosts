@@ -139,6 +139,8 @@ body { padding-bottom: 110px !important; }
 @media (max-width: 600px) { .credit { right: 8px !important; bottom: 14px !important; padding: 5px 9px; } .credit, .credit-text { font-size: 11px; } }
 .credit { -webkit-background-clip: border-box !important; background-clip: border-box !important; -webkit-text-fill-color: var(--accent-3) !important; color: var(--accent-3); }
 .credit .credit-text { -webkit-text-fill-color: transparent; }
+/* keep the vampire emoji in its real colours (the gradient text fill would turn it into a flat silhouette) */
+.credit .credit-text > span:first-child { -webkit-text-fill-color: initial !important; color: initial; background: none !important; }
 
 /* ================= Colour tokens: four identities =================
    Purple = app/global. League/Horde/Nature each own their panels. */

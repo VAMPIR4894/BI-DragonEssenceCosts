@@ -126,3 +126,12 @@
   });
   if (sessionStorage.getItem('thcalc-loaded')) { sessionStorage.removeItem('thcalc-loaded'); toast('Save loaded.'); }
 })();
+
+// VAMPIR badge: add it to any page that doesn't have one (new calculators get it automatically)
+(function () {
+  if (document.querySelector('.credit')) return;
+  var d = document.createElement('div');
+  d.className = 'credit';
+  d.innerHTML = '<div class="credit-text"><span>🧛</span><span>VAMPIR</span></div>';
+  document.body.appendChild(d);
+})();
