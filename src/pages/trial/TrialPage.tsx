@@ -50,7 +50,6 @@ export default function TrialPage() {
             {state.tab === 'tracker' && <TrackerTab state={state} update={update} />}
             {state.tab === 'carnival' && <CarnivalTab state={state} update={update} />}
             {state.tab === 'settings' && <SettingsTab state={state} update={update} />}
-            <p className="note">Universal shard value and the coin exchange rate are assumptions. Verify in game.</p>
           </div>
         </main>
       </div>

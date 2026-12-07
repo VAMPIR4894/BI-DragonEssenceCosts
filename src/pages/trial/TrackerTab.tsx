@@ -14,7 +14,7 @@ function Results({ inputs, settings }: { inputs: Inputs; settings: Settings }) {
   const minH = useMemo(() => minimalExtraShards(inputs, settings, GOAL, settings.points.heroicSpiritShard), [inputs, settings]);
   const min200 = useMemo(() => minimalExtraShards(inputs, settings, GOAL, 200), [inputs, settings]);
   const pct = Math.min(100, (r.totalPoints / GOAL) * 100), b = r.breakdown;
-  const sources: [string, number, boolean?][] = [['Trial points already earned', b.base], ['Inventory', b.inventory], ['Planned additions', b.planned], ['Daily plan (Heroic Spirit Shards)', b.daily], ['Coins exchanged for shards', b.coinsExchanged], ['Milestone Universal shards', b.milestoneUniversal, true]];
+  const sources: [string, number][] = [['Trial points already earned', b.base], ['Inventory', b.inventory], ['Planned additions', b.planned], ['Daily plan (Heroic Spirit Shards)', b.daily], ['Coins exchanged for shards', b.coinsExchanged], ['Milestone Universal shards', b.milestoneUniversal]];
   return (
     <>
       <div className="big"><b>{fmt(r.totalPoints)}</b><span>trial points · {r.gapTo1M ? `${fmt(r.gapTo1M)} to 1,000,000` : '1,000,000 reached ✓'}</span></div>
@@ -43,7 +43,7 @@ function Results({ inputs, settings }: { inputs: Inputs; settings: Settings }) {
         </div>
         <div className="card">
           <h3>Where the points come from</h3>
-          {sources.map(([label, v, warn]) => <div className="row" key={label}><span>{label}{warn && <> <span className="warn">unverified</span></>}</span><span>{fmt(v)}</span></div>)}
+          {sources.map(([label, v]) => <div className="row" key={label}><span>{label}</span><span>{fmt(v)}</span></div>)}
           <div className="row total"><span>Total points</span><span>{fmt(r.totalPoints)}</span></div>
           <div className="row"><span>Coins earned (all sources)</span><span>{fmt(r.totalCoinsEarned)}</span></div>
           <div className="row"><span>of which carnival</span><span>{fmt(settings.includeCarnivalCoins ? r.carnival.coins : 0)}</span></div>

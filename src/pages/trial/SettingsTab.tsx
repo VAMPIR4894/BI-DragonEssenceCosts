@@ -21,10 +21,9 @@ export default function SettingsTab({ state, update }: Props) {
           <NumField id="universalShardPoints" label="Points per Universal shard" value={s.universalShardPoints} onChange={set('universalShardPoints')} />
           <NumField id="eventDays" label="Event days" value={s.eventDays} onChange={set('eventDays')} />
         </div>
-        <div style={{ marginTop: 12, display: 'flex', gap: 16, flexWrap: 'wrap' }}>{flag('exchangeCoins', 'Exchange coins for shards')}{flag('includeCarnivalCoins', 'Include carnival coins')}</div>
-        <p className="note"><span className="warn">Unverified, check in game:</span> Universal shards counting as Heroic Spirit Shards when consumed, and the 10 coins = 1 shard exchange rate.</p></div>
+        <div style={{ marginTop: 12, display: 'flex', gap: 16, flexWrap: 'wrap' }}>{flag('exchangeCoins', 'Exchange coins for shards')}{flag('includeCarnivalCoins', 'Include carnival coins')}</div></div>
       </div>
-      <div className="sec">Milestones <span className="warn">the two 15s at 120,000 and 200,000 may be a typo in the source, edit if needed</span></div>
+      <div className="sec">Milestones</div>
       <div className="card tw"><table>
         <thead><tr><th>Points</th><th>Coins</th><th>Universal shards</th><th>Pet essence (optional)</th></tr></thead>
         <tbody>{s.milestones.map((m, k) => (
