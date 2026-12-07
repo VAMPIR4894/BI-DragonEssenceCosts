@@ -23,6 +23,7 @@
     institute: svg('<line x1="3" x2="21" y1="22" y2="22"/><line x1="6" x2="6" y1="18" y2="11"/><line x1="10" x2="10" y1="18" y2="11"/><line x1="14" x2="14" y1="18" y2="11"/><line x1="18" x2="18" y1="18" y2="11"/><polygon points="12 2 20 7 4 7"/>'),
     shield: svg('<path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M22 21v-2a4 4 0 0 0-3-3.870M16 3.130a4 4 0 0 1 0 7.750"/>'),
     uw: svg('<path d="M14.5 17.5 3 6V3h3l11.5 11.5"/><path d="m13 19 6-6"/><path d="M16 16l4 4"/><path d="M19 21l2-2"/><path d="M20 4l.5 1.5L22 6l-1.5.5L20 8l-.5-1.5L18 6l1.5-.5z"/>'),
+    relic: svg('<path d="M6 3h12l4 6-10 13L2 9Z"/><path d="M11 3 8 9l4 13 4-13-3-6"/><path d="M2 9h20"/>'),
     gear: svg('<path d="M20 13c0 5-3.5 7.5-7.66 8.95a1 1 0 0 1-.67-.01C7.5 20.5 4 18 4 13V6a1 1 0 0 1 1-1c2 0 4.5-1.2 6.24-2.72a1.17 1.17 0 0 1 1.52 0C14.51 3.81 17 5 19 5a1 1 0 0 1 1 1z"/>')
   };
   var ITEMS = [
@@ -30,7 +31,8 @@
     { href: 'bi.html', file: 'bi.html', label: 'Brilliance Institute', icon: ICONS.institute },
     { href: 'gear.html', file: 'gear.html', label: 'Legendary Gear', icon: ICONS.gear },
     { href: 'factions.html', file: 'factions.html', label: 'Faction Costs', icon: ICONS.shield },
-    { href: 'uw.html', file: 'uw.html', label: 'Unique Weapons', icon: ICONS.uw }
+    { href: 'uw.html', file: 'uw.html', label: 'Unique Weapons', icon: ICONS.uw },
+    { href: 'relics.html', file: 'relics.html', label: 'Relics', icon: ICONS.relic }
   ];
   var SIZE = 44, MAG = 68, DIST = 140;
   var here = location.pathname.split('/').pop() || 'index.html';
@@ -73,7 +75,7 @@
 // ---------- Save file: one JSON for every calculator (no accounts) ----------
 // To include a new calculator, add its localStorage key to STORES.
 (function () {
-  var STORES = ['bi-de-calc-v1', 'gear-calc-v1', 'factions-calc-v1', 'uw-calc-v1'];
+  var STORES = ['bi-de-calc-v1', 'gear-calc-v1', 'factions-calc-v1', 'uw-calc-v1', 'relics-calc-v1'];
   function toast(msg) {
     var t = document.createElement('div');
     t.className = 'thsave-toast'; t.textContent = msg; t.setAttribute('role', 'status');
