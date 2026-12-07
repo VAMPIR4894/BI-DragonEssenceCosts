@@ -158,7 +158,7 @@
 <body>
   <div class="container">
     <h1>Faction Costs</h1>
-    <p class="small">Everything it costs to max out a faction's heroes: shards, soul stones, gear, skills, traits and unique weapons.</p>
+    <p class="small">Track your heroes' stars, awakening and traits and see the hero shards, soul stones and diamonds you still need.</p>
 
     <div class="fnav" id="fnav" role="tablist" aria-label="Faction"></div>
 
@@ -210,10 +210,7 @@
       { name: 'Horde', cls: 'horde', icon: 'img/horde.png' },
       { name: 'Nature', cls: 'nature', icon: 'img/nature.png' }
     ];
-    var RES = [
-      ['shards', 'Shards'], ['soul', 'Soul Stones'], ['uw', 'UW Shards'], ['diamonds', 'Diamonds'], ['gold', 'Gold Ingots'],
-      ['runes', 'Runes'], ['leg', 'Legendary Promotion Stones'], ['myth', 'Mythical Promotion Stones'], ['books', 'Skill Books']
-    ];
+    var RES = [['shards', 'Hero Shards'], ['soul', 'Soul Stones'], ['diamonds', 'Diamonds']];   // only what the trackers on this page drive; gear, UW and skill books have their own pages
     var KEY = 'factions-calc-v1';
     var fmt = function (n) { return n.toLocaleString(); };
     var clamp = function (v, lo, hi) { return Math.min(hi, Math.max(lo, v)); };
@@ -411,8 +408,7 @@
           '<div class="sec">Per faction</div><div class="fsum">' + FACTIONS.map(function (fa, i) {
             var f = state.f[i], c = cost(f);
             return '<div class="card ' + fa.cls + '"><h3><img src="' + fa.icon + '" alt="">' + fa.name + '</h3>' + rowsHtml([
-              ['Heroes', f.length + ' (' + countR(f, 'm') + ' Mythic, ' + countR(f, 'l') + ' Legendary)'], ['Shards', fmt(c.shards)], ['Soul Stones', fmt(c.soul)], ['UW Shards', fmt(c.uw)],
-              ['Diamonds', fmt(c.diamonds)], ['Gold Ingots', fmt(c.gold)], ['Runes', fmt(c.runes)], ['Skill Books', fmt(c.books)]]) + '</div>';
+              ['Heroes', f.length + ' (' + countR(f, 'm') + ' Mythic, ' + countR(f, 'l') + ' Legendary)'], ['Hero Shards', fmt(c.shards)], ['Soul Stones', fmt(c.soul)], ['Diamonds', fmt(c.diamonds)]]) + '</div>';
           }).join('') + '</div>' +
           '<div class="sec">Grand total — ' + nm + ' Mythic + ' + nl + ' Legendary</div>' + tiles(T) +
           '<p class="note">Set each hero\'s rarity and stars on its faction tab.</p></div>';
