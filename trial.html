@@ -1,0 +1,283 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>Heroic Spirit Trial Tracker</title>
+  <style>
+    * { margin: 0; padding: 0; box-sizing: border-box; }
+    body { font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; background: #070711; color: #fff; min-height: 100vh; padding: 24px 16px 110px; line-height: 1.5; overflow-x: hidden; }
+    .container { width: 100%; max-width: 1280px; margin: 0 auto; }
+    h1 { position: relative; text-align: center; font-size: clamp(1.4rem, 2.4vw, 2rem); margin: 8px 0 22px; letter-spacing: .04em; background: linear-gradient(45deg, var(--accent), var(--accent-2), var(--accent)); -webkit-background-clip: text; -webkit-text-fill-color: transparent; background-clip: text; }
+    h1::after { content: ''; position: absolute; bottom: -10px; left: 50%; transform: translateX(-50%); width: 100px; height: 3px; background: linear-gradient(90deg, transparent, var(--accent), transparent); }
+    .small { text-align: center; color: #9a8fb5; margin-bottom: 20px; }
+    .toolbar { display: flex; justify-content: flex-end; align-items: center; gap: 12px; margin-bottom: 16px; flex-wrap: wrap; }
+    .tb-group { display: flex; border-radius: 12px; overflow: hidden; background: #11152a; border: 1px solid rgba(168,85,247,.28); }
+    .tb-btn { display: inline-flex; align-items: center; gap: 8px; height: 40px; padding: 0 16px; background: transparent; color: #ddd6f3; border: none; font: inherit; font-size: 13px; font-weight: 600; cursor: pointer; white-space: nowrap; }
+    .tb-btn svg { width: 17px; height: 17px; color: #c084fc; flex: none; }
+    .tb-group .tb-btn + .tb-btn { border-left: 1px solid rgba(168,85,247,.2); }
+    .tb-reset { border-radius: 12px; border: 1px solid rgba(239,68,68,.35); background: rgba(239,68,68,.06); } .tb-reset svg { color: #f87171; }
+    button.tb-btn { background: transparent !important; color: #ddd6f3 !important; border: none !important; box-shadow: none !important; border-radius: 0 !important; transform: none !important; text-shadow: none !important; }
+    button.tb-btn:hover { background: rgba(168,85,247,.16) !important; color: #fff !important; }
+    .tb-group .tb-btn + .tb-btn { border-left: 1px solid rgba(168,85,247,.2) !important; }
+    button.tb-reset { border: 1px solid rgba(239,68,68,.35) !important; background: rgba(239,68,68,.06) !important; border-radius: 12px !important; }
+    .ws { --c: 249,115,22; --ch: #fb923c; border-radius: 20px; padding: 24px; background: linear-gradient(180deg, rgba(var(--c), .08), #0d1020 240px) !important; border: 1px solid rgba(var(--c), .35) !important; box-shadow: 0 0 40px rgba(var(--c), .12); animation: none !important; }
+    .tabs { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; margin-bottom: 16px; }
+    .tab { padding: 14px 12px; font-size: 16px; background: rgba(162, 89, 247, 0.08); color: var(--accent); border: 2px solid rgba(162, 89, 247, 0.5); box-shadow: none; text-shadow: none; }
+    .tab:hover { background: rgba(162, 89, 247, 0.18); border-color: var(--accent); transform: none; box-shadow: none; }
+    .tab[aria-selected="true"] { background: linear-gradient(135deg, var(--accent), var(--accent-2)); color: #000; border-color: var(--accent); }
+    .sec { font-size: 12px; letter-spacing: .1em; text-transform: uppercase; color: var(--ch); margin: 18px 0 10px; display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
+    .big { display: flex; align-items: baseline; gap: 14px; flex-wrap: wrap; margin-bottom: 8px; }
+    .big b { font-size: clamp(2rem, 5vw, 3rem); font-variant-numeric: tabular-nums; line-height: 1.1; }
+    .big span { color: #9a9bb8; font-size: 14px; }
+    .bar { position: relative; height: 12px; border-radius: 12px; background: rgba(255,255,255,.08); overflow: hidden; margin-bottom: 8px; }
+    .bar i { display: block; height: 100%; background: linear-gradient(90deg, rgba(var(--c), .6), rgb(var(--c))); transition: width .25s; }
+    .tiles { display: grid; grid-template-columns: repeat(auto-fill, minmax(190px, 1fr)); gap: 12px; margin-bottom: 14px; }
+    .tile { padding: 14px 16px; border-radius: 16px; background: rgba(0,0,0,.28); border: 1px solid rgba(var(--c), .22); }
+    .tile .k { font-size: 11px; letter-spacing: .08em; text-transform: uppercase; color: var(--ch); }
+    .tile .v { font-size: 24px; font-weight: 700; font-variant-numeric: tabular-nums; margin-top: 2px; } .tile .v small { font-size: 12px; font-weight: 400; color: #9a9bb8; }
+    .cols { display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 16px; margin-bottom: 16px; }
+    .card { padding: 16px; border-radius: 16px; background: rgba(255,255,255,.03); border: 1px solid rgba(255,255,255,.08); }
+    .card h3 { font-size: 13px; letter-spacing: .08em; text-transform: uppercase; color: var(--ch); margin-bottom: 10px; }
+    .row { display: flex; justify-content: space-between; gap: 12px; padding: 6px 0; font-size: 13px; border-bottom: 1px solid rgba(255,255,255,.06); }
+    .row span:first-child { color: #b9bad3; } .row span:last-child { text-align: right; font-variant-numeric: tabular-nums; }
+    .row.total { border-bottom: none; border-top: 1px solid rgba(var(--c), .4); margin-top: 4px; font-weight: 700; color: var(--ch); } .row.total span:first-child { color: var(--ch); }
+    .fields { display: grid; grid-template-columns: repeat(auto-fill, minmax(170px, 1fr)); gap: 10px; }
+    .fld label { display: block; font-size: 11px; letter-spacing: .04em; color: #b9bad3; margin-bottom: 4px; }
+    input[type=number].f { width: 100%; height: 36px; text-align: right; border-radius: 8px; border: 1px solid rgba(255,255,255,.2); background: rgba(255,255,255,.08) !important; color: #fff; font-size: 15px; padding: 0 10px; -moz-appearance: textfield; }
+    input[type=number].f::-webkit-outer-spin-button, input[type=number].f::-webkit-inner-spin-button { -webkit-appearance: none; margin: 0; }
+    input[type=number].f:focus { outline: none; border-color: rgb(var(--c)); box-shadow: 0 0 0 2px rgba(var(--c), .25); }
+    button.b { padding: 6px 12px !important; height: 30px; font-size: 12px !important; font-weight: 700; border-radius: 8px !important; border: 1px solid rgba(var(--c), .5) !important; background: rgba(var(--c), .2) !important; color: #fff !important; box-shadow: none !important; cursor: pointer; text-transform: uppercase; transform: none !important; text-shadow: none !important; }
+    button.b:hover { background: rgba(var(--c), .4) !important; } button.b.ghost { background: transparent !important; border-color: rgba(255,255,255,.25) !important; }
+    button.b.on { background: rgb(var(--c)) !important; color: #000 !important; }
+    table { width: 100%; border-collapse: collapse; font-size: 13px; } th { text-align: left; font-size: 11px; letter-spacing: .08em; text-transform: uppercase; color: var(--ch); padding: 6px 8px; } td { padding: 7px 8px; border-top: 1px solid rgba(255,255,255,.06); font-variant-numeric: tabular-nums; }
+    tr.claimed td { color: #4ade80; } tr.next td { background: rgba(var(--c), .14); color: #fff; font-weight: 600; } tr.locked td { color: #9a9bb8; }
+    .tw { overflow-x: auto; }
+    .tag { display: inline-block; padding: 1px 8px; border-radius: 999px; font-size: 11px; border: 1px solid rgba(255,255,255,.2); }
+    tr.claimed .tag { border-color: #4ade80; } tr.next .tag { border-color: rgb(var(--c)); color: var(--ch); }
+    .note { margin-top: 14px; font-size: 12px; color: #9a8fb5; } .warn { color: #facc15; font-size: 11px; }
+    .day { margin-bottom: 12px; } .day .dh { display: flex; align-items: center; gap: 10px; margin-bottom: 8px; } .day .dh b { font-size: 14px; }
+    .cat { display: grid; grid-template-columns: minmax(150px, 1fr) repeat(5, minmax(0, 72px)); gap: 6px; align-items: center; padding: 4px 0; }
+    .cat > span { font-size: 12px; color: #b9bad3; }
+    label.ck { display: flex; align-items: center; justify-content: center; gap: 5px; padding: 6px 4px; border-radius: 8px; border: 1px solid rgba(255,255,255,.12); background: rgba(255,255,255,.04); font-size: 12px; cursor: pointer; font-variant-numeric: tabular-nums; }
+    label.ck.on { background: rgba(var(--c), .25); border-color: rgb(var(--c)); } label.ck input { accent-color: rgb(var(--c)); }
+    .cpl { display: grid; grid-template-columns: repeat(auto-fill, minmax(170px, 1fr)); gap: 8px; }
+    .cp { padding: 8px 12px; border-radius: 10px; background: rgba(0,0,0,.28); border: 1px solid rgba(255,255,255,.08); font-size: 13px; } .cp.on { border-color: #4ade80; } .cp b { display: block; } .cp small { color: #9a9bb8; }
+    .cmp { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px; } .cmp .tile .v.pos { color: #4ade80; } .cmp .tile .v.neg { color: #f87171; }
+    .toast { position: fixed; left: 50%; bottom: 100px; transform: translateX(-50%); z-index: 300; padding: 10px 18px; border-radius: 12px; background: #171b35; border: 1px solid rgba(168,85,247,.45); font-size: 14px; opacity: 0; pointer-events: none; transition: opacity .25s; } .toast.show { opacity: 1; }
+    @media (max-width: 700px) { .cat { grid-template-columns: repeat(5, 1fr); } .cat > span { grid-column: 1 / -1; } .tabs { grid-template-columns: 1fr; } .cmp { grid-template-columns: 1fr; } .ws { padding: 16px; } }
+  </style>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link href="https://fonts.googleapis.com/css2?family=Syne:wght@400;500;600;700;800&family=DM+Mono:wght@300;400;500&family=Orbitron:wght@500;700;900&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="theme.css">
+</head>
+<body>
+  <div class="container">
+    <h1>Heroic Spirit Trial Tracker</h1>
+    <p class="small">Add up your trial points, see which milestones you reach and what you still need for 1,000,000.</p>
+        <div class="toolbar" role="group" aria-label="Save and share">
+      <div class="tb-group">
+        <button class="tb-btn" id="exportBtn" type="button" title="Download this page's data as a JSON file"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 4v11M7 11l5 5 5-5M5 20h14"/></svg><span>Export JSON</span></button>
+        <button class="tb-btn" id="importBtn" type="button" title="Load a JSON file exported from this page"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 16V5M7 9l5-5 5 5M5 20h14"/></svg><span>Import JSON</span></button>
+        <input type="file" id="importFile" accept="application/json,.json" hidden>
+      </div>
+      <button class="tb-btn tb-reset" id="resetBtn" type="button"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 12a9 9 0 1 0 3-6.7L3 8M3 3v5h5"/></svg><span>Reset inputs</span></button>
+    </div>
+    <main id="ws"></main>
+  </div>
+  <div class="toast" id="toast" role="status"></div>
+  <script src="heroicTrial/data.js"></script>
+  <script src="heroicTrial/engine.js"></script>
+  <script>
+  (function () {
+    var D = HeroicTrialData, E = HeroicTrialEngine, KEY = 'heroicTrialTracker.v1';
+    var fmt = function (n) { return Math.round(n).toLocaleString(); };
+    var nz = function (v, max) { v = Math.floor(Number(v)); return isFinite(v) && v > 0 ? Math.min(v, max || 1e9) : 0; };
+    var $ = function (s) { return document.querySelector(s); };
+    var ws = $('#ws');
+    var state;
+
+    // ---------- state ----------
+    function cleanInputs(x, settings) {
+      var d = D.defaultInputs(settings); x = x && typeof x === 'object' ? x : {};
+      D.ITEM_KEYS.forEach(function (k) { d.inv[k] = nz(x.inv && x.inv[k]); d.plan[k] = nz(x.plan && x.plan[k]); });
+      d.inv.currentCoins = nz(x.inv && x.inv.currentCoins); d.inv.currentTrialPoints = nz(x.inv && x.inv.currentTrialPoints);
+      d.plan.coins = nz(x.plan && x.plan.coins);
+      var dl = x.daily || {}; d.daily.daysRemaining = nz(dl.daysRemaining === undefined ? settings.eventDays : dl.daysRemaining, 60); d.daily.heroicSpiritShard = nz(dl.heroicSpiritShard); d.daily.coinsBought = nz(dl.coinsBought);
+      d.carnival = d.carnival.map(function (_, i) { return !!(x.carnival && x.carnival[i]); });
+      return d;
+    }
+    function cleanSettings(x) {
+      var d = D.defaultSettings(); x = x && typeof x === 'object' ? x : {};
+      Object.keys(d.points).forEach(function (k) { if (x.points && x.points[k] !== undefined) d.points[k] = nz(x.points[k]); });
+      d.milestones = d.milestones.map(function (m, i) {
+        var s = x.milestones && x.milestones[i]; if (!s) return m;
+        return { points: nz(s.points) || m.points, coins: nz(s.coins), universal: nz(s.universal), petEssence: s.petEssence === null || s.petEssence === '' || s.petEssence === undefined ? null : nz(s.petEssence) };
+      });
+      d.coinsPerShard = nz(x.coinsPerShard) || 10; d.exchangeCoins = x.exchangeCoins !== false; d.includeCarnivalCoins = x.includeCarnivalCoins !== false;
+      d.universalShardPoints = x.universalShardPoints === undefined ? 500 : nz(x.universalShardPoints); d.eventDays = nz(x.eventDays, 60) || 7;
+      return d;
+    }
+    function clean(x) {
+      x = x && typeof x === 'object' ? x : {};
+      var settings = cleanSettings(x.settings), sc = x.scen || {};
+      return { tab: ['tracker', 'carnival', 'settings'].indexOf(x.tab) >= 0 ? x.tab : 'tracker', whatIf: !!x.whatIf, active: x.active === 'B' ? 'B' : 'A', settings: settings, scen: { A: cleanInputs(sc.A, settings), B: cleanInputs(sc.B || sc.A, settings) } };
+    }
+    function fresh() { return clean({}); }
+    function save() { try { localStorage.setItem(KEY, JSON.stringify(state)); } catch (e) {} }
+    function load() { try { var raw = localStorage.getItem(KEY); if (raw) return clean(JSON.parse(raw)); } catch (e) {} return fresh(); }
+    var cur = function () { return state.scen[state.active]; };
+    function setPath(obj, path, val) { var p = path.split('.'), o = obj; for (var i = 0; i < p.length - 1; i++) o = o[p[i]]; o[p[p.length - 1]] = val; }
+
+    // ---------- tracker view ----------
+    function field(path, label, v) { return '<div class="fld"><label for="f-' + path + '">' + label + '</label><input class="f" id="f-' + path + '" type="number" min="0" inputmode="numeric" value="' + v + '" data-sc="' + path + '"></div>'; }
+    function inputsPanel() {
+      var i = cur(), h = '';
+      h += '<div class="card"><h3>Current inventory</h3><div class="fields">';
+      D.ITEMS.forEach(function (it) { h += field('inv.' + it[0], it[1], i.inv[it[0]]); });
+      h += field('inv.currentCoins', 'Blue Flame Coins now', i.inv.currentCoins) + field('inv.currentTrialPoints', 'Trial points already earned', i.inv.currentTrialPoints) + '</div></div>';
+      h += '<div class="card"><h3>Planned additions (one-off)</h3><div class="fields">';
+      D.ITEMS.forEach(function (it) { h += field('plan.' + it[0], it[1], i.plan[it[0]]); });
+      h += field('plan.coins', 'Blue Flame Coins', i.plan.coins) + '</div></div>';
+      h += '<div class="card"><h3>Daily plan</h3><div class="fields">' + field('daily.daysRemaining', 'Days remaining', i.daily.daysRemaining) + field('daily.heroicSpiritShard', 'Heroic Spirit Shards / day', i.daily.heroicSpiritShard) + field('daily.coinsBought', 'Coins bought / day', i.daily.coinsBought) + '</div>' +
+        '<div class="note" id="dailyNote"></div></div>';
+      return h;
+    }
+    function results() {
+      var s = state.settings, i = cur(), r = E.simulate(i, s), pct = Math.min(100, r.totalPoints / D.GOAL * 100);
+      var need = E.itemsNeeded(r.gapTo1M, s), dt = E.dailyTarget(i, s);
+      var h = '<div class="big"><b>' + fmt(r.totalPoints) + '</b><span>trial points · ' + (r.gapTo1M ? fmt(r.gapTo1M) + ' to 1,000,000' : '1,000,000 reached ✓') + '</span></div>' +
+        '<div class="bar" aria-hidden="true"><i style="width:' + pct + '%"></i></div>' +
+        '<div class="tiles"><div class="tile"><div class="k">Progress</div><div class="v">' + pct.toFixed(1) + '%</div></div>' +
+        '<div class="tile"><div class="k">Next milestone</div><div class="v">' + (r.nextMilestone ? fmt(r.nextMilestone.points) : '—') + '<small>' + (r.nextMilestone ? ' · ' + fmt(r.gapToNext) + ' to go' : '') + '</small></div></div>' +
+        '<div class="tile"><div class="k">Blue Flame Coins</div><div class="v">' + fmt(r.totalCoinsEarned) + '<small> earned · ' + fmt(r.leftoverCoins) + ' left</small></div></div>' +
+        '<div class="tile"><div class="k">Universal shards</div><div class="v">' + fmt(r.totalUniversalShards) + '</div></div></div>';
+      $('#top').innerHTML = h;
+
+      var rows = r.sortedMilestones.map(function (m, k) {
+        var st = r.claimedSet[k] ? 'claimed' : (r.nextMilestone === m ? 'next' : 'locked');
+        return '<tr class="' + st + '"><td>' + fmt(m.points) + '</td><td>' + fmt(m.coins) + '</td><td>' + fmt(m.universal) + '</td><td>' + (m.petEssence === null ? '?' : fmt(m.petEssence)) + '</td><td><span class="tag">' + (st === 'claimed' ? 'claimed' : st === 'next' ? 'next' : 'locked') + '</span></td><td>' + (r.claimedSet[k] ? '—' : fmt(Math.max(0, m.points - r.totalPoints))) + '</td></tr>';
+      }).join('');
+      $('#mtable').innerHTML = '<div class="tw"><table><thead><tr><th>Points</th><th>Coins</th><th>Universal shards</th><th>Pet essence</th><th>Status</th><th>Remaining</th></tr></thead><tbody>' + rows + '</tbody></table></div>';
+
+      var minH = E.minimalExtraShards(i, s, D.GOAL, s.points.heroicSpiritShard), min200 = E.minimalExtraShards(i, s, D.GOAL, 200);
+      var nh = '<h3>What you still need</h3>';
+      if (!r.gapTo1M) nh += '<div class="row"><span>Goal reached</span><span>✓</span></div>';
+      else {
+        nh += '<div class="row"><span>Heroic Spirit Shards</span><span>' + fmt(need.heroicSpiritShard) + '</span></div><div class="row"><span>200-point items (UW / Meteoric / Mythic / Legendary)</span><span>' + fmt(need.item200) + '</span></div>' +
+          '<div class="row"><span>Epic hero shards</span><span>' + fmt(need.epicHeroShard) + '</span></div><div class="row"><span>Diamonds from packs</span><span>' + fmt(need.diamondsFromPacks) + '</span></div>' +
+          '<div class="row"><span>…or Blue Flame Coins (exchange)</span><span>' + fmt(need.coins) + '</span></div>' +
+          '<div class="row total"><span>Fewest extra Heroic Spirit Shards (with cascade)</span><span>' + fmt(minH) + '</span></div><div class="row total"><span>Fewest extra 200-point items (with cascade)</span><span>' + fmt(min200) + '</span></div>' +
+          (dt ? '<div class="row"><span>Daily target (' + dt.days + ' days)</span><span>' + fmt(dt.pointsPerDay) + ' pts ≈ ' + fmt(dt.shardsPerDay) + ' shards / day</span></div>' : '');
+      }
+      $('#needs').innerHTML = nh;
+
+      var b = r.breakdown, rowsB = [['Trial points already earned', b.base], ['Inventory', b.inventory], ['Planned additions', b.planned], ['Daily plan (Heroic Spirit Shards)', b.daily], ['Coins exchanged for shards', b.coinsExchanged], ['Milestone Universal shards <span class="warn">unverified</span>', b.milestoneUniversal]];
+      $('#bd').innerHTML = '<h3>Where the points come from</h3>' + rowsB.map(function (x) { return '<div class="row"><span>' + x[0] + '</span><span>' + fmt(x[1]) + '</span></div>'; }).join('') +
+        '<div class="row total"><span>Total points</span><span>' + fmt(r.totalPoints) + '</span></div>' +
+        '<div class="row"><span>Coins earned (all sources)</span><span>' + fmt(r.totalCoinsEarned) + '</span></div><div class="row"><span>of which carnival</span><span>' + fmt(s.includeCarnivalCoins ? r.carnival.coins : 0) + '</span></div><div class="row"><span>Leftover coins</span><span>' + fmt(r.leftoverCoins) + '</span></div><div class="row"><span>Universal shards</span><span>' + fmt(r.totalUniversalShards) + '</span></div>';
+
+      var dn = $('#dailyNote'); if (dn) dn.textContent = 'Adds ' + fmt(i.daily.heroicSpiritShard * i.daily.daysRemaining) + ' Heroic Spirit Shards and ' + fmt(i.daily.coinsBought * i.daily.daysRemaining) + ' coins in total.';
+
+      var cmp = $('#cmp');
+      if (cmp) {
+        var a = E.simulate(state.scen.A, s), bb = E.simulate(state.scen.B, s), d = bb.totalPoints - a.totalPoints;
+        cmp.innerHTML = '<div class="cmp"><div class="tile"><div class="k">Scenario A</div><div class="v">' + fmt(a.totalPoints) + '</div></div><div class="tile"><div class="k">Scenario B</div><div class="v">' + fmt(bb.totalPoints) + '</div></div>' +
+          '<div class="tile"><div class="k">B minus A</div><div class="v ' + (d > 0 ? 'pos' : d < 0 ? 'neg' : '') + '">' + (d > 0 ? '+' : '') + fmt(d) + '</div></div></div>' +
+          '<div class="note">Gap to 1,000,000: A ' + fmt(a.gapTo1M) + ' · B ' + fmt(bb.gapTo1M) + '. Coins left: A ' + fmt(a.leftoverCoins) + ' · B ' + fmt(bb.leftoverCoins) + '.</div>';
+      }
+    }
+    function trackerView() {
+      var w = state.whatIf;
+      return '<div class="sec">What-if mode <button class="b' + (w ? ' on' : ' ghost') + '" type="button" data-act="whatif">' + (w ? 'On' : 'Off') + '</button>' +
+        (w ? '<button class="b' + (state.active === 'A' ? ' on' : ' ghost') + '" type="button" data-act="scen:A">Edit A</button><button class="b' + (state.active === 'B' ? ' on' : ' ghost') + '" type="button" data-act="scen:B">Edit B</button><button class="b ghost" type="button" data-act="copyAB">Copy A → B</button>' : '') + '</div>' +
+        (w ? '<div id="cmp" class="card" style="margin-bottom:14px"></div>' : '') +
+        '<div id="top"></div><div class="cols"><div class="card" id="needs"></div><div class="card" id="bd"></div></div>' +
+        '<div class="sec">Milestones</div><div class="card" id="mtable"></div>' +
+        '<div class="sec">Inputs' + (w ? ' (scenario ' + state.active + ')' : '') + '</div><div class="cols">' + inputsPanel() + '</div>';
+    }
+
+    // ---------- carnival view ----------
+    function carnivalView() {
+      var i = cur(), c = E.carnival(i.carnival, state.settings);
+      var h = '<div class="tiles"><div class="tile"><div class="k">Tasks done</div><div class="v">' + c.tasksDone + ' / 75</div></div><div class="tile"><div class="k">Carnival points</div><div class="v">' + c.points + ' / 750</div></div>' +
+        '<div class="tile"><div class="k">Coins from tasks</div><div class="v">' + c.taskCoins + '</div></div><div class="tile"><div class="k">Checkpoint coins</div><div class="v">' + c.checkpointCoins + ' / 175</div></div><div class="tile"><div class="k">Total coins</div><div class="v">' + c.coins + ' / 250</div></div></div>' +
+        '<div class="sec">Checkpoints <span class="warn">carnival points are separate from trial points</span></div><div class="cpl">' +
+        c.checkpoints.map(function (k) { return '<div class="cp' + (k.reached ? ' on' : '') + '"><b>' + k.points + ' pts ' + (k.reached ? '✓' : '') + '</b><small>' + (k.coins ? k.coins + ' coins' : k.item) + '</small></div>'; }).join('') + '</div>';
+      D.DAYS.forEach(function (cats, d) {
+        var all = true; cats.forEach(function (cat, ci) { for (var t = 0; t < 5; t++) if (!i.carnival[d * 15 + ci * 5 + t]) all = false; });
+        h += '<div class="sec">Day ' + (d + 1) + ' <button class="b ' + (all ? 'on' : 'ghost') + '" type="button" data-day="' + d + '">' + (all ? 'Unmark all' : 'Mark all') + '</button></div><div class="card day">';
+        cats.forEach(function (cat, ci) {
+          h += '<div class="cat"><span>' + cat.name + '</span>' + cat.tiers.map(function (v, t) { var idx = d * 15 + ci * 5 + t; return '<label class="ck' + (i.carnival[idx] ? ' on' : '') + '"><input type="checkbox" data-task="' + idx + '"' + (i.carnival[idx] ? ' checked' : '') + '> ' + fmt(v) + '</label>'; }).join('') + '</div>';
+        });
+        h += '</div>';
+      });
+      return h + '<p class="note">Each task gives 1 Blue Flame Coin and 10 carnival points. Coins count toward the trial only while “Include carnival coins” is on in Settings.</p>';
+    }
+
+    // ---------- settings view ----------
+    function sfield(path, label, v) { return '<div class="fld"><label for="s-' + path + '">' + label + '</label><input class="f" id="s-' + path + '" type="number" min="0" inputmode="numeric" value="' + v + '" data-st="' + path + '"></div>'; }
+    function settingsView() {
+      var s = state.settings, h = '<div class="cols"><div class="card"><h3>Points per item</h3><div class="fields">';
+      D.ITEMS.forEach(function (it) { h += sfield('points.' + it[0], it[1], s.points[it[0]]); });
+      h += '</div></div><div class="card"><h3>Exchange and options</h3><div class="fields">' + sfield('coinsPerShard', 'Coins per Heroic Spirit Shard', s.coinsPerShard) + sfield('universalShardPoints', 'Points per Universal shard', s.universalShardPoints) + sfield('eventDays', 'Event days', s.eventDays) + '</div>' +
+        '<div style="margin-top:12px;display:flex;gap:16px;flex-wrap:wrap"><label class="ck' + (s.exchangeCoins ? ' on' : '') + '"><input type="checkbox" data-opt="exchangeCoins"' + (s.exchangeCoins ? ' checked' : '') + '> Exchange coins for shards</label>' +
+        '<label class="ck' + (s.includeCarnivalCoins ? ' on' : '') + '"><input type="checkbox" data-opt="includeCarnivalCoins"' + (s.includeCarnivalCoins ? ' checked' : '') + '> Include carnival coins</label></div>' +
+        '<p class="note"><span class="warn">Unverified, check in game:</span> Universal shards counting as Heroic Spirit Shards when consumed, and the 10 coins = 1 shard exchange rate.</p></div></div>' +
+        '<div class="sec">Milestones <span class="warn">the two 15s at 120,000 and 200,000 may be a typo in the source, edit if needed</span></div><div class="card tw"><table><thead><tr><th>Points</th><th>Coins</th><th>Universal shards</th><th>Pet essence (optional)</th></tr></thead><tbody>';
+      s.milestones.forEach(function (m, k) {
+        var cell = function (key, v, ph) { return '<td><input class="f" type="number" min="0" inputmode="numeric" value="' + (v === null ? '' : v) + '"' + (ph ? ' placeholder="?"' : '') + ' data-st="milestones.' + k + '.' + key + '"></td>'; };
+        h += '<tr>' + cell('points', m.points) + cell('coins', m.coins) + cell('universal', m.universal) + cell('petEssence', m.petEssence, true) + '</tr>';
+      });
+      return h + '</tbody></table></div><div style="margin-top:14px"><button class="b ghost" type="button" data-act="resetSettings">Reset settings to defaults</button></div>';
+    }
+
+    // ---------- render / events ----------
+    function render() {
+      var t = state.tab;
+      ws.innerHTML = '<div class="ws"><div class="tabs" role="tablist">' + [['tracker', 'Tracker'], ['carnival', 'Carnival'], ['settings', 'Settings']].map(function (x) { return '<button class="tab" type="button" role="tab" data-tab="' + x[0] + '" aria-selected="' + (t === x[0]) + '">' + x[1] + '</button>'; }).join('') + '</div>' +
+        (t === 'tracker' ? trackerView() : t === 'carnival' ? carnivalView() : settingsView()) +
+        '<p class="note">Universal shard value and the coin exchange rate are assumptions. Verify in game.</p></div>';
+      if (t === 'tracker') results();
+    }
+    ws.addEventListener('click', function (e) {
+      var b = e.target.closest('button'); if (!b) return;
+      if (b.dataset.tab) { state.tab = b.dataset.tab; save(); render(); return; }
+      if (b.dataset.day !== undefined) { var d = Number(b.dataset.day), arr = cur().carnival, all = true; for (var k = 0; k < 15; k++) if (!arr[d * 15 + k]) all = false; for (var j = 0; j < 15; j++) arr[d * 15 + j] = !all; save(); render(); return; }
+      var a = b.dataset.act; if (!a) return;
+      if (a === 'whatif') { state.whatIf = !state.whatIf; if (!state.whatIf) state.active = 'A'; }
+      else if (a.indexOf('scen:') === 0) state.active = a.slice(5);
+      else if (a === 'copyAB') state.scen.B = JSON.parse(JSON.stringify(state.scen.A));
+      else if (a === 'resetSettings') state.settings = D.defaultSettings();
+      save(); render();
+    });
+    ws.addEventListener('input', function (e) {
+      var t = e.target;
+      if (t.dataset.sc) { setPath(cur(), t.dataset.sc, nz(t.value, t.dataset.sc === 'daily.daysRemaining' ? 60 : 1e9)); save(); results(); }
+      else if (t.dataset.st) { var v = t.value === '' && /petEssence$/.test(t.dataset.st) ? null : nz(t.value); setPath(state.settings, t.dataset.st, v); save(); if (state.tab === 'tracker') results(); }
+    });
+    ws.addEventListener('change', function (e) {
+      var t = e.target;
+      if (t.dataset.task !== undefined) { cur().carnival[Number(t.dataset.task)] = t.checked; save(); render(); }
+      else if (t.dataset.opt) { state.settings[t.dataset.opt] = t.checked; save(); render(); }
+      else if (t.dataset.st && /^(eventDays|coinsPerShard)$/.test(t.dataset.st)) { state.settings = cleanSettings(state.settings); save(); render(); }
+    });
+    var toastT;
+    function toast(m) { var t = $('#toast'); t.textContent = m; t.classList.add('show'); clearTimeout(toastT); toastT = setTimeout(function () { t.classList.remove('show'); }, 2200); }
+    $('#exportBtn').addEventListener('click', function () {
+      var blob = new Blob([JSON.stringify({ app: 'heroicTrialTracker', version: 1, state: state }, null, 2)], { type: 'application/json' });
+      var a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = 'heroic-trial-tracker.json'; document.body.appendChild(a); a.click(); a.remove(); setTimeout(function () { URL.revokeObjectURL(a.href); }, 1000); toast('Exported.');
+    });
+    $('#importBtn').addEventListener('click', function () { $('#importFile').click(); });
+    $('#importFile').addEventListener('change', function (e) {
+      var f = e.target.files[0]; if (!f) return; var r = new FileReader();
+      r.onload = function () { try { var j = JSON.parse(r.result); state = clean(j.state || j); save(); render(); toast('Imported.'); } catch (err) { toast('That file could not be read.'); } e.target.value = ''; };
+      r.readAsText(f);
+    });
+    $('#resetBtn').addEventListener('click', function () { var st = state.settings, tab = state.tab; state = fresh(); state.settings = st; state.tab = tab; state.scen = { A: cleanInputs({}, st), B: cleanInputs({}, st) }; save(); render(); toast('Inputs reset.'); });
+    state = load(); render();
+  })();
+  </script>
+  <script src="glowcursor.js"></script>
+  <script src="theme.js"></script>
+</body>
+</html>

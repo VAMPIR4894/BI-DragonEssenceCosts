@@ -6,7 +6,8 @@
   "scripts": {
     "dev": "vercel dev",
     "build": "echo 'Static site - no build needed'",
-    "start": "vercel dev"
+    "start": "vercel dev",
+    "test": "node --test heroicTrial/engine.test.js"
   },
   "keywords": [
     "calculator",
