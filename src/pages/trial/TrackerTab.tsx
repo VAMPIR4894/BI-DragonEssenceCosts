@@ -7,7 +7,7 @@ import { nz, setIn, type Scenario, type TrialState } from './state';
 
 interface Props { state: TrialState; update: (f: (s: TrialState) => TrialState) => void }
 
-function Results({ inputs, settings }: { inputs: Inputs; settings: Settings }) {
+function Results({ inputs, settings, part }: { inputs: Inputs; settings: Settings; part: 'main' | 'milestones' }) {
   const r = useMemo(() => simulate(inputs, settings), [inputs, settings]);
   const need = useMemo(() => itemsNeeded(r.gapTo1M, settings), [r, settings]);
   const dt = useMemo(() => dailyTarget(inputs, settings), [inputs, settings]);
@@ -15,6 +15,20 @@ function Results({ inputs, settings }: { inputs: Inputs; settings: Settings }) {
   const min200 = useMemo(() => minimalExtraShards(inputs, settings, GOAL, 200), [inputs, settings]);
   const pct = Math.min(100, (r.totalPoints / GOAL) * 100), b = r.breakdown;
   const sources: [string, number][] = [['Trial points already earned', b.base], ['Inventory', b.inventory], ['Planned additions', b.planned], ['Daily plan (Heroic Spirit Shards)', b.daily], ['Coins exchanged for shards', b.coinsExchanged], ['Milestone Universal shards', b.milestoneUniversal]];
+  if (part === 'milestones') {
+    return (
+      <>
+      <div className="sec">Milestones</div>
+      <div className="card"><div className="tw"><table>
+        <thead><tr><th>Points</th><th>Coins</th><th>Universal shards</th><th>Pet essence</th><th>Status</th><th>Remaining</th></tr></thead>
+        <tbody>{r.sortedMilestones.map((m, k) => {
+          const st = r.claimedSet[k] ? 'claimed' : r.nextMilestone === m ? 'next' : 'locked';
+          return <tr key={m.points} className={st}><td>{fmt(m.points)}</td><td>{fmt(m.coins)}</td><td>{fmt(m.universal)}</td><td>{m.petEssence === null ? '?' : fmt(m.petEssence)}</td><td><span className="tag">{st}</span></td><td>{r.claimedSet[k] ? '—' : fmt(Math.max(0, m.points - r.totalPoints))}</td></tr>;
+        })}</tbody>
+      </table></div></div>
+      </>
+    );
+  }
   return (
     <>
       <div className="big"><b>{fmt(r.totalPoints)}</b><span>trial points · {r.gapTo1M ? `${fmt(r.gapTo1M)} to 1,000,000` : '1,000,000 reached ✓'}</span></div>
@@ -51,14 +65,6 @@ function Results({ inputs, settings }: { inputs: Inputs; settings: Settings }) {
           <div className="row"><span>Universal shards</span><span>{fmt(r.totalUniversalShards)}</span></div>
         </div>
       </div>
-      <div className="sec">Milestones</div>
-      <div className="card"><div className="tw"><table>
-        <thead><tr><th>Points</th><th>Coins</th><th>Universal shards</th><th>Pet essence</th><th>Status</th><th>Remaining</th></tr></thead>
-        <tbody>{r.sortedMilestones.map((m, k) => {
-          const st = r.claimedSet[k] ? 'claimed' : r.nextMilestone === m ? 'next' : 'locked';
-          return <tr key={m.points} className={st}><td>{fmt(m.points)}</td><td>{fmt(m.coins)}</td><td>{fmt(m.universal)}</td><td>{m.petEssence === null ? '?' : fmt(m.petEssence)}</td><td><span className="tag">{st}</span></td><td>{r.claimedSet[k] ? '—' : fmt(Math.max(0, m.points - r.totalPoints))}</td></tr>;
-        })}</tbody>
-      </table></div></div>
     </>
   );
 }
@@ -90,30 +96,34 @@ export default function TrackerTab({ state, update }: Props) {
           <div className="note">Gap to 1,000,000: A {fmt(a.gapTo1M)} · B {fmt(b.gapTo1M)}. Coins left: A {fmt(a.leftoverCoins)} · B {fmt(b.leftoverCoins)}.</div>
         </div>
       )}
-      <div className="sec">Options</div>
-      <div style={{ display: 'flex', gap: 16, flexWrap: 'wrap', marginBottom: 14 }}>
-        {([['exchangeCoins', 'Exchange coins for shards'], ['includeCarnivalCoins', 'Include carnival coins']] as const).map(([key, label]) => (
-          <label key={key} className={'ck' + (settings[key] ? ' on' : '')}><input type="checkbox" checked={settings[key]} onChange={(e) => update((st) => ({ ...st, settings: { ...st.settings, [key]: e.target.checked } }))} /> {label}</label>
-        ))}
+      <div className="tlayout">
+        <div className="tin">
+          <div className="opts"><span>Options</span>
+            {([['exchangeCoins', 'Exchange coins for shards'], ['includeCarnivalCoins', 'Include carnival coins']] as const).map(([key, label]) => (
+              <label key={key} className={'ck' + (settings[key] ? ' on' : '')}><input type="checkbox" checked={settings[key]} onChange={(e) => update((st) => ({ ...st, settings: { ...st.settings, [key]: e.target.checked } }))} /> {label}</label>
+            ))}
+          </div>
+          <div className="sec">Inputs{whatIf ? ` (scenario ${active})` : ''}</div>
+        <div className="stack">
+          <div className="card"><h3>Current inventory</h3><div className="fields">
+            {ITEMS.map(([k, label]) => <NumField key={k} id={'inv.' + k} label={label} value={cur.inv[k]} onChange={set('inv.' + k)} />)}
+            <NumField id="inv.currentCoins" label="Blue Flame Coins now" value={cur.inv.currentCoins} onChange={set('inv.currentCoins')} />
+            <NumField id="inv.currentTrialPoints" label="Trial points already earned" value={cur.inv.currentTrialPoints} onChange={set('inv.currentTrialPoints')} />
+          </div></div>
+          <div className="card"><h3>Planned additions (one-off)</h3><div className="fields">
+            {ITEMS.map(([k, label]) => <NumField key={k} id={'plan.' + k} label={label} value={cur.plan[k]} onChange={set('plan.' + k)} />)}
+            <NumField id="plan.coins" label="Blue Flame Coins" value={cur.plan.coins} onChange={set('plan.coins')} />
+          </div></div>
+          <div className="card"><h3>Daily plan</h3><div className="fields">
+            <NumField id="daily.daysRemaining" label="Days remaining" value={cur.daily.daysRemaining} onChange={set('daily.daysRemaining')} />
+            <NumField id="daily.heroicSpiritShard" label="Heroic Spirit Shards / day" value={cur.daily.heroicSpiritShard} onChange={set('daily.heroicSpiritShard')} />
+            <NumField id="daily.coinsBought" label="Coins bought / day" value={cur.daily.coinsBought} onChange={set('daily.coinsBought')} />
+          </div><div className="note">Adds {fmt(cur.daily.heroicSpiritShard * cur.daily.daysRemaining)} Heroic Spirit Shards and {fmt(cur.daily.coinsBought * cur.daily.daysRemaining)} coins in total.</div></div>
+        </div>
+          </div>
+        <div className="tout"><Results inputs={cur} settings={settings} part="main" /></div>
       </div>
-      <div className="sec">Inputs{whatIf ? ` (scenario ${active})` : ''}</div>
-      <div className="cols">
-        <div className="card"><h3>Current inventory</h3><div className="fields">
-          {ITEMS.map(([k, label]) => <NumField key={k} id={'inv.' + k} label={label} value={cur.inv[k]} onChange={set('inv.' + k)} />)}
-          <NumField id="inv.currentCoins" label="Blue Flame Coins now" value={cur.inv.currentCoins} onChange={set('inv.currentCoins')} />
-          <NumField id="inv.currentTrialPoints" label="Trial points already earned" value={cur.inv.currentTrialPoints} onChange={set('inv.currentTrialPoints')} />
-        </div></div>
-        <div className="card"><h3>Planned additions (one-off)</h3><div className="fields">
-          {ITEMS.map(([k, label]) => <NumField key={k} id={'plan.' + k} label={label} value={cur.plan[k]} onChange={set('plan.' + k)} />)}
-          <NumField id="plan.coins" label="Blue Flame Coins" value={cur.plan.coins} onChange={set('plan.coins')} />
-        </div></div>
-        <div className="card"><h3>Daily plan</h3><div className="fields">
-          <NumField id="daily.daysRemaining" label="Days remaining" value={cur.daily.daysRemaining} onChange={set('daily.daysRemaining')} />
-          <NumField id="daily.heroicSpiritShard" label="Heroic Spirit Shards / day" value={cur.daily.heroicSpiritShard} onChange={set('daily.heroicSpiritShard')} />
-          <NumField id="daily.coinsBought" label="Coins bought / day" value={cur.daily.coinsBought} onChange={set('daily.coinsBought')} />
-        </div><div className="note">Adds {fmt(cur.daily.heroicSpiritShard * cur.daily.daysRemaining)} Heroic Spirit Shards and {fmt(cur.daily.coinsBought * cur.daily.daysRemaining)} coins in total.</div></div>
-      </div>
-      <Results inputs={cur} settings={settings} />
+      <Results inputs={cur} settings={settings} part="milestones" />
     </>
   );
 }

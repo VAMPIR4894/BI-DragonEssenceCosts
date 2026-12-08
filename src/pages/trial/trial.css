@@ -102,3 +102,14 @@
 .help-body p, .help-body ul{ margin: 0; color: #cfcbe6; }
 .help-body ul{ padding-left: 18px; }
 @media (max-width: 640px){ .trial .help-btn{ position: static; margin: 0 0 10px auto; display: flex; } }
+
+/* Tracker layout: inputs on the left, results beside them */
+.trial .tlayout{ display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 22px; align-items: start; margin-top: 14px; }
+.trial .tin, .trial .tout{ min-width: 0; }
+.trial .opts{ display: flex; align-items: center; gap: 12px; flex-wrap: wrap; font-size: 12px; letter-spacing: .1em; text-transform: uppercase; color: var(--ch); }
+.trial .tin .sec{ margin-top: 16px; }
+.trial .stack{ display: flex; flex-direction: column; gap: 14px; }
+.trial .tin .fields{ grid-template-columns: repeat(2, minmax(0, 1fr)); }
+.trial .tout .cols{ grid-template-columns: 1fr; }
+.trial .tout .tiles{ grid-template-columns: repeat(2, minmax(0, 1fr)); }
+@media (max-width: 980px){ .trial .tlayout{ grid-template-columns: 1fr; } }
