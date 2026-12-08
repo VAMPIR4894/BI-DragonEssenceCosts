@@ -2,6 +2,7 @@ import { useRef, useState } from 'react';
 import { usePersistentState } from '../../shared/usePersistentState';
 import CarnivalTab from './CarnivalTab';
 import { defaultInputs } from './data';
+import HelpModal from './HelpModal';
 import SettingsTab from './SettingsTab';
 import TrackerTab from './TrackerTab';
 import { STORAGE_KEY, cleanState, type Tab, type TrialState } from './state';
@@ -15,6 +16,7 @@ export default function TrialPage() {
   const update = (f: (s: TrialState) => TrialState) => setState(f);
   const file = useRef<HTMLInputElement>(null);
   const [toast, setToast] = useState('');
+  const [help, setHelp] = useState(false);
   const flash = (m: string) => { setToast(m); setTimeout(() => setToast(''), 2200); };
 
   const exportJson = () => {
@@ -32,6 +34,7 @@ export default function TrialPage() {
   return (
     <div className="page trial">
       <div className="container">
+        <button className="help-btn" type="button" onClick={() => setHelp(true)} aria-haspopup="dialog"><span aria-hidden="true">?</span> How to use</button>
         <h1>Heroic Spirit Trial Tracker</h1>
         <p className="small">Add up your trial points, see which milestones you reach and what you still need for 1,000,000.</p>
         <div className="toolbar" role="group" aria-label="Save and share">
@@ -53,6 +56,7 @@ export default function TrialPage() {
           </div>
         </main>
       </div>
+      {help && <HelpModal onClose={() => setHelp(false)} />}
       <div className={'toast' + (toast ? ' show' : '')} role="status">{toast}</div>
     </div>
   );
