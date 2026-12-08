@@ -10,19 +10,11 @@ export const nz = (v: unknown, max = 1e9): number => { const n = Math.floor(Numb
 type Obj = Record<string, any>; // eslint-disable-line @typescript-eslint/no-explicit-any
 const obj = (v: unknown): Obj => (v && typeof v === 'object' ? (v as Obj) : {});
 
+/** Points, rewards, exchange rate and event length are fixed; only the two options are saved. */
 export function cleanSettings(raw: unknown): Settings {
   const x = obj(raw), d = defaultSettings();
-  (Object.keys(d.points) as (keyof Settings['points'])[]).forEach((k) => { if (obj(x.points)[k] !== undefined) d.points[k] = nz(obj(x.points)[k]); });
-  d.milestones = d.milestones.map((m, i) => {
-    const s = obj(x.milestones)[i]; if (!s) return m;
-    const pe = s.petEssence;
-    return { points: nz(s.points) || m.points, coins: nz(s.coins), universal: nz(s.universal), petEssence: pe === null || pe === '' || pe === undefined ? m.petEssence : nz(pe) };
-  });
-  d.coinsPerShard = nz(x.coinsPerShard) || 10;
   d.exchangeCoins = x.exchangeCoins !== false;
   d.includeCarnivalCoins = x.includeCarnivalCoins !== false;
-  d.universalShardPoints = x.universalShardPoints === undefined ? 500 : nz(x.universalShardPoints);
-  d.eventDays = nz(x.eventDays, 60) || 7;
   return d;
 }
 

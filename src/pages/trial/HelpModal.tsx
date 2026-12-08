@@ -26,9 +26,9 @@ export default function HelpModal({ onClose }: { onClose: () => void }) {
           <h3>4. Carnival tab</h3>
           <p>Tick the carnival tasks you have done (75 across 5 days). It adds up your carnival points, checkpoints and Blue Flame Coins. Carnival points are separate from trial points; only the coins feed the tracker, and only while <b>Include carnival coins</b> is on in Settings.</p>
           <h3>5. Settings tab</h3>
-          <p>Change the points per item, the coins needed per Heroic Spirit Shard, the points per Universal shard, the event days, the milestone rewards and the exchange and carnival options.</p>
+          <p>Points per item, milestone rewards and the exchange rate are fixed. You only choose whether to <b>exchange coins for shards</b> and whether to <b>include carnival coins</b>.</p>
           <h3>Saving</h3>
-          <p>Everything is saved in this browser automatically. <b>Export JSON</b> downloads your data and <b>Import JSON</b> loads it back, for example on another device. <b>Reset inputs</b> clears your inputs but keeps your settings.</p>
+          <p>Everything is saved in this browser automatically. <b>Export JSON</b> downloads your data and <b>Import JSON</b> loads it back, for example on another device. <b>Reset inputs</b> clears your inputs but keeps your options.</p>
         </div>
       </div>
     </div>

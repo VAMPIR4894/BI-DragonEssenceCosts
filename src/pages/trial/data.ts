@@ -56,7 +56,7 @@ export const CHECKPOINTS = [
 export const GOAL = 1_000_000;
 
 export function defaultSettings(): Settings {
-  return { points: { ...POINTS }, milestones: MILESTONES.map((m) => ({ ...m })), coinsPerShard: 10, exchangeCoins: true, universalShardPoints: 500, includeCarnivalCoins: true, eventDays: 7 };
+  return { points: { ...POINTS }, milestones: MILESTONES.map((m) => ({ ...m })), coinsPerShard: 10, exchangeCoins: true, universalShardPoints: 500, includeCarnivalCoins: true, eventDays: 5 };
 }
 function zeroItems(): Record<ItemKey, number> {
   return Object.fromEntries(ITEM_KEYS.map((k) => [k, 0])) as Record<ItemKey, number>;
@@ -65,7 +65,7 @@ export function defaultInputs(settings?: Pick<Settings, 'eventDays'>): Inputs {
   return {
     inv: { ...zeroItems(), currentCoins: 0, currentTrialPoints: 0 },
     plan: { ...zeroItems(), coins: 0 },
-    daily: { daysRemaining: settings?.eventDays ?? 7, heroicSpiritShard: 0, coinsBought: 0 },
+    daily: { daysRemaining: settings?.eventDays ?? 5, heroicSpiritShard: 0, coinsBought: 0 },
     carnival: Array.from({ length: CARNIVAL.taskCount }, () => false)
   };
 }
