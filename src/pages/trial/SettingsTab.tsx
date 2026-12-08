@@ -25,7 +25,7 @@ export default function SettingsTab({ state, update }: Props) {
       </div>
       <div className="sec">Milestones</div>
       <div className="card tw"><table>
-        <thead><tr><th>Points</th><th>Coins</th><th>Universal shards</th><th>Pet essence (optional)</th></tr></thead>
+        <thead><tr><th>Points</th><th>Coins</th><th>Universal shards</th><th>Pet essence</th></tr></thead>
         <tbody>{s.milestones.map((m, k) => (
           <tr key={k}>
             {(['points', 'coins', 'universal', 'petEssence'] as const).map((f) => (

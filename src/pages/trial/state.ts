@@ -16,7 +16,7 @@ export function cleanSettings(raw: unknown): Settings {
   d.milestones = d.milestones.map((m, i) => {
     const s = obj(x.milestones)[i]; if (!s) return m;
     const pe = s.petEssence;
-    return { points: nz(s.points) || m.points, coins: nz(s.coins), universal: nz(s.universal), petEssence: pe === null || pe === '' || pe === undefined ? null : nz(pe) };
+    return { points: nz(s.points) || m.points, coins: nz(s.coins), universal: nz(s.universal), petEssence: pe === null || pe === '' || pe === undefined ? m.petEssence : nz(pe) };
   });
   d.coinsPerShard = nz(x.coinsPerShard) || 10;
   d.exchangeCoins = x.exchangeCoins !== false;

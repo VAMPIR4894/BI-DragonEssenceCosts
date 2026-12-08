@@ -61,3 +61,14 @@ describe('heroic trial engine', () => {
     expect(dailyTarget(i, s)).toEqual({ days: 7, pointsPerDay: Math.ceil(303700 / 7), shardsPerDay: Math.ceil(303700 / 7 / 500) });
   });
 });
+
+import { cleanSettings } from './state';
+describe('pet essence rewards', () => {
+  it('ascending milestone rewards', () => {
+    expect(defaultSettings().milestones.map((m) => m.petEssence)).toEqual([10, 20, 50, 100, 130, 150, 200, 300, 500]);
+  });
+  it('old saves without pet essence get the defaults', () => {
+    const old = defaultSettings(); old.milestones.forEach((m) => { m.petEssence = null; });
+    expect(cleanSettings(old).milestones[4].petEssence).toBe(130);
+  });
+});

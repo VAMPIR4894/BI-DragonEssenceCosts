@@ -30,11 +30,11 @@ export interface Inputs {
 
 const POINTS: Record<ItemKey, number> = { heroicSpiritShard: 500, exclusiveGearShard: 200, meteoricIronCore: 200, mythicHeroShard: 200, legendaryHeroShard: 200, epicHeroShard: 20, diamondsFromPacks: 5 };
 
-// trial points -> Blue Flame Coins, Universal Heroic Spirit Shards. petEssence stays unknown (null) until filled in.
+// trial points -> Blue Flame Coins, Universal Heroic Spirit Shards, Pet Essence.
 const MILESTONES: Milestone[] = ([
-  [4000, 10, 1], [20000, 20, 2], [40000, 50, 5], [80000, 100, 10], [120000, 150, 15],
-  [200000, 200, 15], [400000, 300, 30], [600000, 500, 50], [1000000, 800, 80]
-] as const).map(([points, coins, universal]) => ({ points, coins, universal, petEssence: null }));
+  [4000, 10, 1, 10], [20000, 20, 2, 20], [40000, 50, 5, 50], [80000, 100, 10, 100], [120000, 150, 15, 130],
+  [200000, 200, 15, 150], [400000, 300, 30, 200], [600000, 500, 50, 300], [1000000, 800, 80, 500]
+] as const).map(([points, coins, universal, petEssence]) => ({ points, coins, universal, petEssence }));
 
 export interface CarnivalCategory { name: string; tiers: number[] }
 // 5 days x (3 categories x 5 tiers). Task index = day * 15 + category * 5 + tier.
