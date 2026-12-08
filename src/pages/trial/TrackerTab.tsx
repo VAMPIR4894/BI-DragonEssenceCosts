@@ -90,7 +90,6 @@ export default function TrackerTab({ state, update }: Props) {
           <div className="note">Gap to 1,000,000: A {fmt(a.gapTo1M)} · B {fmt(b.gapTo1M)}. Coins left: A {fmt(a.leftoverCoins)} · B {fmt(b.leftoverCoins)}.</div>
         </div>
       )}
-      <Results inputs={cur} settings={settings} />
       <div className="sec">Inputs{whatIf ? ` (scenario ${active})` : ''}</div>
       <div className="cols">
         <div className="card"><h3>Current inventory</h3><div className="fields">
@@ -108,6 +107,7 @@ export default function TrackerTab({ state, update }: Props) {
           <NumField id="daily.coinsBought" label="Coins bought / day" value={cur.daily.coinsBought} onChange={set('daily.coinsBought')} />
         </div><div className="note">Adds {fmt(cur.daily.heroicSpiritShard * cur.daily.daysRemaining)} Heroic Spirit Shards and {fmt(cur.daily.coinsBought * cur.daily.daysRemaining)} coins in total.</div></div>
       </div>
+      <Results inputs={cur} settings={settings} />
     </>
   );
 }
