@@ -21,25 +21,30 @@ export default function CarnivalTab({ state, update }: Props) {
       <div className="cpl">{c.checkpoints.map((k) => (
         <div key={k.points} className={'cp' + (k.reached ? ' on' : '')}><b>{k.points} pts {k.reached ? '✓' : ''}</b><small>{k.coins ? `${k.coins} coins` : k.item}</small></div>
       ))}</div>
-      {DAYS.map((cats, d) => {
-        const all = done.slice(d * 15, d * 15 + 15).every(Boolean);
-        return (
-          <div key={d}>
-            <div className="sec">Day {d + 1}
-              <button className={'b ' + (all ? 'on' : 'ghost')} type="button" onClick={() => setTasks((arr) => arr.map((v, i) => (i >= d * 15 && i < d * 15 + 15 ? !all : v)))}>{all ? 'Unmark all' : 'Mark all'}</button>
-            </div>
-            <div className="card day">{cats.map((cat, ci) => (
-              <div className="cat" key={cat.name}><span>{cat.name}</span>
-                {cat.tiers.map((v, t) => {
-                  const idx = d * 15 + ci * 5 + t;
-                  return <label key={t} className={'ck' + (done[idx] ? ' on' : '')}><input type="checkbox" checked={done[idx]} onChange={(e) => setTasks((arr) => arr.map((x, i) => (i === idx ? e.target.checked : x)))} /> {fmt(v)}</label>;
-                })}
+      <div className="sec">Daily tasks</div>
+      <div className="days">
+        {DAYS.map((cats, d) => {
+          const slice = done.slice(d * 15, d * 15 + 15), all = slice.every(Boolean), n = slice.filter(Boolean).length;
+          return (
+            <div className="card day" key={d}>
+              <div className="dh"><b>Day {d + 1}</b><span className="dn">{n} / 15</span>
+                <button className={'b ' + (all ? 'on' : 'ghost')} type="button" onClick={() => setTasks((arr) => arr.map((v, i) => (i >= d * 15 && i < d * 15 + 15 ? !all : v)))}>{all ? 'Unmark all' : 'Mark all'}</button>
               </div>
-            ))}</div>
-          </div>
-        );
-      })}
-      <p className="note">Each task gives 1 Blue Flame Coin and 10 carnival points. Coins count toward the trial only while “Include carnival coins” is on in Settings.</p>
+              {cats.map((cat, ci) => (
+                <div className="cat" key={cat.name}><span>{cat.name}</span>
+                  <div className="tiers5">
+                    {cat.tiers.map((v, t) => {
+                      const idx = d * 15 + ci * 5 + t;
+                      return <label key={t} className={'ck' + (done[idx] ? ' on' : '')}><input type="checkbox" checked={done[idx]} onChange={(e) => setTasks((arr) => arr.map((x, i) => (i === idx ? e.target.checked : x)))} /> {fmt(v)}</label>;
+                    })}
+                  </div>
+                </div>
+              ))}
+            </div>
+          );
+        })}
+      </div>
+      <p className="note">Each task gives 1 Blue Flame Coin and 10 carnival points. Coins count toward the trial only while “Include carnival coins” is ticked on the Tracker tab.</p>
     </>
   );
 }
