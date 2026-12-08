@@ -3,12 +3,11 @@ import { usePersistentState } from '../../shared/usePersistentState';
 import CarnivalTab from './CarnivalTab';
 import { defaultInputs } from './data';
 import HelpModal from './HelpModal';
-import SettingsTab from './SettingsTab';
 import TrackerTab from './TrackerTab';
 import { STORAGE_KEY, cleanState, type Tab, type TrialState } from './state';
 import './trial.css';
 
-const TABS: [Tab, string][] = [['tracker', 'Tracker'], ['carnival', 'Carnival'], ['settings', 'Settings']];
+const TABS: [Tab, string][] = [['tracker', 'Tracker'], ['carnival', 'Carnival']];
 const ICON = { fill: 'none', stroke: 'currentColor', strokeWidth: 1.8, strokeLinecap: 'round', strokeLinejoin: 'round', 'aria-hidden': true } as const;
 
 export default function TrialPage() {
@@ -52,7 +51,6 @@ export default function TrialPage() {
             </div>
             {state.tab === 'tracker' && <TrackerTab state={state} update={update} />}
             {state.tab === 'carnival' && <CarnivalTab state={state} update={update} />}
-            {state.tab === 'settings' && <SettingsTab state={state} update={update} />}
           </div>
         </main>
       </div>

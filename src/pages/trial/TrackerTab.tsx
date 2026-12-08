@@ -90,6 +90,12 @@ export default function TrackerTab({ state, update }: Props) {
           <div className="note">Gap to 1,000,000: A {fmt(a.gapTo1M)} · B {fmt(b.gapTo1M)}. Coins left: A {fmt(a.leftoverCoins)} · B {fmt(b.leftoverCoins)}.</div>
         </div>
       )}
+      <div className="sec">Options</div>
+      <div style={{ display: 'flex', gap: 16, flexWrap: 'wrap', marginBottom: 14 }}>
+        {([['exchangeCoins', 'Exchange coins for shards'], ['includeCarnivalCoins', 'Include carnival coins']] as const).map(([key, label]) => (
+          <label key={key} className={'ck' + (settings[key] ? ' on' : '')}><input type="checkbox" checked={settings[key]} onChange={(e) => update((st) => ({ ...st, settings: { ...st.settings, [key]: e.target.checked } }))} /> {label}</label>
+        ))}
+      </div>
       <div className="sec">Inputs{whatIf ? ` (scenario ${active})` : ''}</div>
       <div className="cols">
         <div className="card"><h3>Current inventory</h3><div className="fields">

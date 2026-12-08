@@ -24,9 +24,9 @@ export default function HelpModal({ onClose }: { onClose: () => void }) {
           <h3>3. Compare plans with What-if mode</h3>
           <p>Turn <b>What-if mode</b> on to keep two scenarios, A and B. Use <b>Edit A</b> / <b>Edit B</b> to switch which one you are changing, <b>Copy A → B</b> to start B from A, and read the difference in the comparison box.</p>
           <h3>4. Carnival tab</h3>
-          <p>Tick the carnival tasks you have done (75 across 5 days). It adds up your carnival points, checkpoints and Blue Flame Coins. Carnival points are separate from trial points; only the coins feed the tracker, and only while <b>Include carnival coins</b> is on in Settings.</p>
-          <h3>5. Settings tab</h3>
-          <p>Points per item, milestone rewards and the exchange rate are fixed. You only choose whether to <b>exchange coins for shards</b> and whether to <b>include carnival coins</b>.</p>
+          <p>Tick the carnival tasks you have done (75 across 5 days). It adds up your carnival points, checkpoints and Blue Flame Coins. Carnival points are separate from trial points; only the coins feed the tracker, and only while <b>Include carnival coins</b> is ticked on the Tracker tab.</p>
+          <h3>5. Options</h3>
+          <p>Points per item, milestone rewards and the exchange rate are fixed. Above the inputs on the Tracker tab you choose whether to <b>exchange coins for shards</b> and whether to <b>include carnival coins</b>.</p>
           <h3>Saving</h3>
           <p>Everything is saved in this browser automatically. <b>Export JSON</b> downloads your data and <b>Import JSON</b> loads it back, for example on another device. <b>Reset inputs</b> clears your inputs but keeps your options.</p>
         </div>

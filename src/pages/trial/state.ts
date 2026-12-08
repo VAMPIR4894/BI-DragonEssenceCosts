@@ -1,6 +1,6 @@
 import { CARNIVAL, ITEM_KEYS, defaultInputs, defaultSettings, type Inputs, type Settings } from './data';
 
-export type Tab = 'tracker' | 'carnival' | 'settings';
+export type Tab = 'tracker' | 'carnival';
 export type Scenario = 'A' | 'B';
 export interface TrialState { tab: Tab; whatIf: boolean; active: Scenario; settings: Settings; scen: Record<Scenario, Inputs> }
 export const STORAGE_KEY = 'heroicTrialTracker.v1';
@@ -32,7 +32,7 @@ export function cleanInputs(raw: unknown, settings: Settings): Inputs {
 export function cleanState(raw: unknown): TrialState {
   const x = obj(raw), settings = cleanSettings(x.settings), sc = obj(x.scen);
   return {
-    tab: x.tab === 'carnival' || x.tab === 'settings' ? x.tab : 'tracker', whatIf: !!x.whatIf, active: x.active === 'B' ? 'B' : 'A', settings,
+    tab: x.tab === 'carnival' ? 'carnival' : 'tracker', whatIf: !!x.whatIf, active: x.active === 'B' ? 'B' : 'A', settings,
     scen: { A: cleanInputs(sc.A, settings), B: cleanInputs(sc.B ?? sc.A, settings) }
   };
 }
