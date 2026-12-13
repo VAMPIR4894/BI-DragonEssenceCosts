@@ -5,6 +5,8 @@ import {
   AW_N, GEAR, HERO, MAXH, STAR_TOTAL, STARS, STEP, STEPS, STORAGE_KEY, TRAIT_MAXN, awakeLeft, awakeName, cleanState, cost, countR, freshFaction,
   nextTrait, setCount, starsLeft, total, traitN, traitsFromN, type FactionsState, type Hero, type Rarity, type Tab
 } from './engine';
+import { RELICS, PRONGS_PER_STAR, TIERS, TOTAL as RELIC_TOTAL } from '../relics/engine';
+import { IRON } from '../uw/engine';
 import './factions.css';
 
 const FACTIONS = [
@@ -181,7 +183,8 @@ export default function FactionsPage() {
           <Card title="📚 Skills"><Rows list={[['Skills per hero', '5'], ['Cost per skill', '25,000 Skill Books'], ['Total per hero', fmt(HERO.books) + ' Skill Books', true]]} /></Card>
           <Card title="💎 Trait unlock"><Rows list={[['Trait 1', '200 diamonds'], ['Trait 2', '500 diamonds'], ['Trait 3', '1,000 diamonds'], ['Trait 4', '2,000 diamonds'], ['Total per hero', '3,700 diamonds', true]]} /></Card>
           <Card title="🧬 Trait levels"><Rows list={[['Each trait: 29 upgrades × 10', '290 shards', true]]} /></Card>
-          <Card title="⚔️ Unique weapon"><Rows list={[['UW max level', fmt(HERO.uw) + ' UW shards'], ['Total per hero', fmt(HERO.uw) + ' UW shards', true]]} /></Card>
+          <Card title="⚔️ Unique weapon"><Rows list={[['UW max level', fmt(HERO.uw) + ' UW shards'], ['Star upgrades (5★ × 5 prongs)', fmt(sum(IRON)) + ' Meteoric Iron'], ['Total per hero', `${fmt(HERO.uw)} UW shards + ${fmt(sum(IRON))} Meteoric Iron`, true]]} /></Card>
+          <Card title="🏺 Relics (3 per account)"><Rows list={[...TIERS.map((t): [string, string] => [t.name + ' stars', fmt(sum(t.c) * PRONGS_PER_STAR) + ' relic shards']), ['Total per relic', fmt(RELIC_TOTAL) + ' relic shards', true], [`All ${RELICS} relics`, fmt(RELIC_TOTAL * RELICS) + ' relic shards', true]]} /></Card>
         </div>
       </div>
     );
