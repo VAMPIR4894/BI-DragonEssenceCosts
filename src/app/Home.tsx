@@ -1,6 +1,7 @@
 import { useRef, useState, type PointerEvent } from 'react';
 import { Link } from 'react-router-dom';
 import { PAGES } from './pages';
+import { DownloadIcon, UploadIcon } from '../shared/icons';
 import { downloadSave, loadSave } from '../shared/saveFile';
 import '../pages/home.css';
 
@@ -24,10 +25,10 @@ export default function Home() {
     <div className="page home">
       <div className="container">
         <h1>Calculators</h1>
-        <p className="small">Pick one to get started.</p>
         <div className="save-row">
-          <button className="secondary" type="button" onClick={() => { downloadSave(); flash('Save file downloaded.'); }}>Download save (all calculators)</button>
-          <button className="secondary" type="button" onClick={() => file.current?.click()}>Load save</button>
+          <p>Pick one to get started.</p>
+          <button type="button" title="One save file for all calculators" onClick={() => { downloadSave(); flash('Save file downloaded.'); }}>{DownloadIcon}<span>Download save (all calculators)</span></button>
+          <button type="button" onClick={() => file.current?.click()}>{UploadIcon}<span>Load save</span></button>
           <input ref={file} type="file" accept=".json,application/json" hidden onChange={async (e) => {
             const f = e.target.files?.[0]; e.target.value = ''; if (!f) return;
             const n = await loadSave(f); if (n !== null) flash(n ? 'Save loaded. Open a calculator to see it.' : "That file isn't a valid save.");
