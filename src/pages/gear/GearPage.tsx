@@ -104,7 +104,7 @@ export default function GearPage() {
                   onKeyDown={(e) => { if (e.key === 'ArrowLeft' || e.key === 'ArrowRight') { set((g) => ({ ...g, tab: arr[1 - i][0] })); } }}>{label}</button>
               ))}
             </div>
-            <Toolbar state={s} flash={flash} onReset={onReset} labels={{ share: 'Share', download: 'Download', load: 'Load', reset: 'Reset' }} />
+            <Toolbar state={s} flash={flash} onReset={onReset} />
             <div className="panel">
               <div className="bi-card">
                 <div><label>Number of gear pieces</label><div className="hint">Costs below are multiplied by this.</div></div>

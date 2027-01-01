@@ -25,7 +25,7 @@ export default function Home() {
           <button className="secondary" type="button" onClick={() => file.current?.click()}>Load save</button>
           <input ref={file} type="file" accept=".json,application/json" hidden onChange={async (e) => {
             const f = e.target.files?.[0]; e.target.value = ''; if (!f) return;
-            const n = await loadSave(f); flash(n ? 'Save loaded. Open a calculator to see it.' : "That file isn't a valid save.");
+            const n = await loadSave(f); if (n !== null) flash(n ? 'Save loaded. Open a calculator to see it.' : "That file isn't a valid save.");
           }} />
         </div>
         {msg && <p className="small" role="status">{msg}</p>}

@@ -1,6 +1,7 @@
 import { useEffect, useMemo, useRef } from 'react';
-import { NavLink, Outlet } from 'react-router-dom';
+import { NavLink, Outlet, useLocation } from 'react-router-dom';
 import { HOME_ICON, PAGES } from './pages';
+import { useSharedPreview } from '../shared/usePersistentState';
 
 const COLORS = ['#a259f7', '#c084fc', '#7c3aed', '#d8b4fe', '#9333ea'];
 
@@ -20,7 +21,7 @@ function Dock() {
   const ref = useRef<HTMLElement>(null);
   useEffect(() => {
     const dock = ref.current;
-    if (!dock || !window.matchMedia('(hover: hover)').matches || window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+    if (!dock || window.innerWidth <= 700 || !window.matchMedia('(hover: hover)').matches || window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
     const SIZE = 44, MAG = 68, DIST = 140;
     const icons = Array.from(dock.querySelectorAll<HTMLElement>('.dock-icon'));
     const cur = icons.map(() => SIZE);
@@ -45,12 +46,19 @@ function Dock() {
     return () => { dock.removeEventListener('mousemove', move); dock.removeEventListener('mouseleave', leave); cancelAnimationFrame(raf); };
   }, []);
 
+  // On phones the dock scrolls sideways, so bring the current page into view.
+  const { pathname } = useLocation();
+  useEffect(() => {
+    const dock = ref.current, cur = dock?.querySelector<HTMLElement>('[aria-current]');
+    if (dock && cur) dock.scrollLeft = cur.offsetLeft - (dock.clientWidth - cur.offsetWidth) / 2;
+  }, [pathname]);
+
   return (
     <nav className="dock" aria-label="Calculators" ref={ref}>
-      <NavLink className="dock-icon" to="/" end aria-label="Home"><span className="ico">{HOME_ICON}</span><span className="tip">Home</span></NavLink>
+      <NavLink className="dock-icon" to="/" end aria-label="Home"><span className="ico">{HOME_ICON}</span><span className="tip">Home</span><span className="lbl" aria-hidden="true">Home</span></NavLink>
       {PAGES.map((p) => p.ported
-        ? <NavLink key={p.to} className="dock-icon" to={p.to} aria-label={p.label}><span className="ico">{p.icon}</span><span className="tip">{p.label}</span></NavLink>
-        : <a key={p.to} className="dock-icon" href={p.to} aria-label={p.label}><span className="ico">{p.icon}</span><span className="tip">{p.label}</span></a>)}
+        ? <NavLink key={p.to} className="dock-icon" to={p.to} aria-label={p.label}><span className="ico">{p.icon}</span><span className="tip">{p.label}</span><span className="lbl" aria-hidden="true">{p.short}</span></NavLink>
+        : <a key={p.to} className="dock-icon" href={p.to} aria-label={p.label}><span className="ico">{p.icon}</span><span className="tip">{p.label}</span><span className="lbl" aria-hidden="true">{p.short}</span></a>)}
     </nav>
   );
 }
@@ -69,11 +77,24 @@ function useGlowCursor() {
   }, []);
 }
 
+function SharedBanner() {
+  const p = useSharedPreview();
+  if (!p) return null;
+  return (
+    <div className="shared-banner" role="region" aria-label="Shared numbers">
+      <p><b>You're viewing shared numbers.</b> Your own progress on this page is unchanged.</p>
+      <button type="button" onClick={p.discard}>Back to mine</button>
+      <button type="button" className="secondary" onClick={p.keep}>Replace mine with these</button>
+    </div>
+  );
+}
+
 export default function Layout() {
   useGlowCursor();
   return (
     <>
       <Particles />
+      <SharedBanner />
       <Outlet />
       <Dock />
       <div className="credit"><div className="credit-text"><span>🧛</span><span>VAMPIR</span></div></div>

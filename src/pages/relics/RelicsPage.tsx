@@ -11,7 +11,7 @@ export default function RelicsPage() {
 
   return (
     <CalcPage title="Relics" subtitle="Track the star upgrades of your 3 relics (Gold, Red, Silver and Black tiers) and see the relic shards left."
-      state={s} onReset={() => setS(cleanState(undefined))} flash={flash} toast={toast}>
+      state={s} onReset={() => { const prev = s; setS(cleanState(undefined)); return () => setS(prev); }} flash={flash} toast={toast}>
       <div className="ws">
         <div className="ws-head"><div><h2>Relic stars</h2><div className="sub">{RELICS} relics · {maxed} maxed · {pct}% of the relic shards spent</div></div></div>
         <Bar pct={pct} />

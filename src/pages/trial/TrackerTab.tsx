@@ -97,13 +97,16 @@ export default function TrackerTab({ state, update }: Props) {
         </div>
       )}
       <div className="tlayout">
+        <div className="pin" aria-hidden="true">
+          <b>{fmt((active === 'A' ? a : b).totalPoints)}</b> points · {(active === 'A' ? a : b).gapTo1M ? `${fmt((active === 'A' ? a : b).gapTo1M)} to go` : 'goal reached'}
+        </div>
         <div className="tin">
           <div className="opts"><span>Options</span>
             {([['exchangeCoins', 'Exchange coins for shards'], ['includeCarnivalCoins', 'Include carnival coins']] as const).map(([key, label]) => (
               <label key={key} className={'ck' + (settings[key] ? ' on' : '')}><input type="checkbox" checked={settings[key]} onChange={(e) => update((st) => ({ ...st, settings: { ...st.settings, [key]: e.target.checked } }))} /> {label}</label>
             ))}
           </div>
-          <div className="sec">Inputs{whatIf ? ` (scenario ${active})` : ''}</div>
+          <h2 className="sec">Inputs{whatIf ? ` (scenario ${active})` : ''}</h2>
         <div className="stack">
           <div className="card"><h3>Current inventory</h3><div className="fields">
             {ITEMS.map(([k, label]) => <NumField key={k} id={'inv.' + k} label={label} value={cur.inv[k]} onChange={set('inv.' + k)} />)}

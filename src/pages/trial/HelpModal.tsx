@@ -28,7 +28,7 @@ export default function HelpModal({ onClose }: { onClose: () => void }) {
           <h3>5. Options</h3>
           <p>Points per item, milestone rewards and the exchange rate are fixed. Above the inputs on the Tracker tab you choose whether to <b>exchange coins for shards</b> and whether to <b>include carnival coins</b>.</p>
           <h3>Saving</h3>
-          <p>Everything is saved in this browser automatically. <b>Export JSON</b> downloads your data and <b>Import JSON</b> loads it back, for example on another device. <b>Reset inputs</b> clears your inputs but keeps your options.</p>
+          <p>Everything is saved in this browser automatically. <b>Download save</b> keeps a file of all your calculators and <b>Load save</b> restores it, for example on another device. <b>Reset</b> clears your inputs but keeps your options.</p>
         </div>
       </div>
     </div>

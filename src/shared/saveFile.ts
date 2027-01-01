@@ -12,17 +12,21 @@ export function downloadSave(): void {
   setTimeout(() => URL.revokeObjectURL(a.href), 1000);
 }
 
-/** Writes the saved stores into localStorage. Returns how many were restored (0 = not a valid save). */
-export async function loadSave(file: File): Promise<number> {
+/** Loads a save file, asking before it replaces anything. Returns how many calculators were restored, 0 for an invalid file, or null if cancelled. */
+export async function loadSave(file: File): Promise<number | null> {
   if (file.size > 1e6) return 0;
   try {
     const obj = JSON.parse(await file.text());
     let stores: Record<string, unknown> | null = null;
     if (obj && obj.app === 'thcalc' && obj.stores && typeof obj.stores === 'object') stores = obj.stores;
     else if (obj && obj.app === 'thcalc-bi-de' && obj.data) stores = { 'bi-de-calc-v1': obj.data };   // older BI-only files
+    else if (obj && obj.app === 'heroicTrialTracker' && obj.state?.scen) stores = { 'heroicTrialTracker.v1': obj.state };   // older Trial exports
     if (!stores) return 0;
-    let n = 0;
-    STORES.forEach((k) => { const v = stores![k]; if (v && typeof v === 'object') { localStorage.setItem(k, JSON.stringify(v)); n++; } });
-    return n;
+    const found = STORES.filter((k) => { const v = stores![k]; return v && typeof v === 'object' && !Array.isArray(v); });
+    if (!found.length) return 0;
+    const replaced = found.filter((k) => localStorage.getItem(k) !== null).length;
+    if (replaced && !window.confirm(`Loading this file replaces your saved progress in ${replaced} calculator${replaced === 1 ? '' : 's'}. Continue?`)) return null;
+    found.forEach((k) => localStorage.setItem(k, JSON.stringify(stores![k])));
+    return found.length;
   } catch { return 0; }
 }

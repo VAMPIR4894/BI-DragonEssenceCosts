@@ -145,7 +145,7 @@ export default function BiPage() {
                 <button key={id} className="tab" role="tab" aria-selected={tab === id} tabIndex={tab === id ? 0 : -1} onClick={() => set((st) => ({ ...st, tab: id }))}>{label}</button>
               ))}
             </div>
-            <Toolbar state={shareData(s)} flash={flash} onReset={onReset} labels={{ share: 'Share link', download: 'Download save', load: 'Load save', reset: 'Reset tab' }} />
+            <Toolbar state={shareData(s)} flash={flash} onReset={onReset} />
             <div className="panel">
               {tab === 't1' ? (
                 <>

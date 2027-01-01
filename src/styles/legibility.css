@@ -1,0 +1,94 @@
+/* Readability, touch targets and phone navigation. Loaded last; `html` raises specificity over page styles. */
+
+/* Shared-link preview */
+.shared-banner { position: relative; z-index: 3; display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: 10px; max-width: 900px; margin: 0 auto 16px; padding: 12px 16px; border-radius: 14px; background: #1b1035; border: 1px solid #a259f7; }
+.shared-banner p { margin: 0; font-size: 14px; }
+.shared-banner button { min-height: 44px; padding: 0 16px; border-radius: 10px; border: 0; font: inherit; font-weight: 600; cursor: pointer; }
+.shared-banner button:not(.secondary) { background: #7c3aed !important; }
+
+html .toast.show { pointer-events: auto !important; }
+
+/* Contrast */
+html .tab[aria-selected="true"] { background: linear-gradient(135deg, #7c3aed, #6d28d9) !important; color: #fff !important; }
+html .card.soon { opacity: 1; }
+html .card.soon .t, html .card.soon .d { color: #a99cc7 !important; opacity: 1; }
+html :is(.calc, .fac) .htr.off { opacity: 1; }
+html :is(.calc, .fac) .htr.off > label, html :is(.calc, .fac) .htr.off span { color: #a9abc6; }
+html .trial input.f::placeholder { color: #a9abc6; opacity: 1; }
+html .bi details.about > summary { color: #c9a2fd; }
+
+/* Smallest text is 12px */
+html :is(.calc, .fac) .htr > label, html :is(.calc, .fac) .hc label, html :is(.calc, .fac) .ss i, html :is(.calc, .fac) .sbh small, html :is(.calc, .fac) .sbh span,
+html :is(.calc, .fac) button.band small, html :is(.calc, .fac) .htr .of, html :is(.calc, .fac) .tc em, html :is(.calc, .fac) .hn b i, html :is(.calc, .fac) .tile .k,
+html :is(.calc, .fac) .hbox label, html :is(.calc, .fac) .costbar .cl, html :is(.calc, .fac) .tier .tl span, html :is(.calc, .fac) button.pip,
+html .trial .tile .k, html .trial .fld label, html .trial th, html .trial .tag { font-size: 12px !important; }
+
+/* Flatter structure: no box around the boxes */
+html :is(.calc, .fac) .ws, html .trial .ws { background: none !important; border: 0 !important; box-shadow: none !important; padding: 0 !important; }
+html :is(.calc, .fac) .ss { background: none; border: 0; padding: 0; }
+html .bi .bi-card, html .gear .bi-card { border: 0 !important; }
+
+/* No side stripes */
+html :is(.calc, .fac) .hrow.mythic { border: 1px solid rgba(251, 146, 60, .55); }
+html :is(.calc, .fac) .hrow.legend { border: 1px solid rgba(250, 204, 21, .5); }
+html :is(.calc, .fac) .tier { border: 1px solid var(--sc); }
+
+/* Layout and wrapping */
+html :is(.calc, .fac) .sec.head2 { flex-wrap: wrap; }
+html .note { text-wrap: pretty; }
+html .trial label.ck { padding: 8px 12px; }
+html .trial h2.sec { font-weight: 400; }
+
+/* Running total while filling in the Trial inputs on narrow screens */
+.trial .pin { display: none; }
+@media (max-width: 980px) {
+  .trial .pin { display: block; position: sticky; top: 8px; z-index: 20; margin-bottom: -10px; padding: 10px 14px; border-radius: 12px; background: #1b1035; border: 1px solid rgba(251, 146, 60, .6); font-size: 14px; font-variant-numeric: tabular-nums; }
+  .trial .pin b { font-size: 18px; }
+}
+
+/* Dock: sized even without the hover magnifier */
+.dock-icon { width: 44px; height: 44px; font-size: 22px; }
+.dock-icon .lbl { display: none; }
+@media (max-width: 700px) {
+  html .dock { gap: 2px; height: auto; padding: 6px; width: calc(100vw - 12px); justify-content: flex-start; overflow-x: auto; scrollbar-width: none; }
+  html .dock-icon { flex: 1 0 58px; width: auto !important; height: 52px !important; flex-direction: column; gap: 3px; border-radius: 12px; }
+  html .dock-icon .ico { font-size: 20px !important; }
+  html .dock-icon .lbl { display: block; font-size: 11px; line-height: 1; color: #e9ddff; }
+  html .dock-icon .tip { display: none; }
+  html .dock-icon[aria-current]::after { display: none; }
+  html .credit { position: static !important; width: max-content !important; margin: 20px auto 0 !important; }
+}
+
+@media (max-width: 480px) {
+  html .trial .tb-group { flex-wrap: wrap; justify-content: center; }
+  html .trial .toolbar { justify-content: center; }
+  html .trial .tb-btn svg { display: none; }
+  html .trial .tb-btn { padding: 0 10px; }
+}
+
+/* Touch targets */
+@media (pointer: coarse), (max-width: 700px) {
+  html :is(.calc, .fac) .nb, html :is(.calc, .fac) .mini .nb, html :is(.calc, .fac) .number-btn, html .bi .number-btn, html .gear .number-btn { min-width: 44px; width: 44px !important; height: 44px !important; }
+  html :is(.calc, .fac) .stepper input, html :is(.calc, .fac) .mini input, html :is(.calc, .fac) .lvin, html .bi input[type=number], html .gear input[type=number], html .trial input[type=number].f { height: 44px !important; }
+  html :is(.calc, .fac) button.mx, html :is(.calc, .fac) .max-btn, html .bi .max-btn, html .gear .max-btn, html .trial button.b, html :is(.calc, .fac) .rar button { min-height: 44px; height: auto; }
+  html :is(.calc, .fac) button.pip { height: 44px; }
+  html :is(.calc, .fac) .slider { height: 44px; }
+  html .tb-btn { height: 44px !important; }
+  html .trial label.ck { min-height: 44px; }
+}
+
+/* One typeface across all calculators: pages and buttons otherwise fall back to Segoe/Verdana/Arial.
+   Numbers in tables and inputs keep DM Mono, titles keep Orbitron. */
+html .page { font-family: 'Syne', -apple-system, 'Segoe UI', sans-serif; font-variant-numeric: lining-nums; }
+html .page button, html .page select { font-family: inherit; }
+
+/* Gear and Institute put the toolbar in a narrow column: let it wrap instead of clipping the labels */
+html .gear .toolbar, html .bi .toolbar { flex-wrap: wrap; justify-content: center; }
+html .gear .tb-group, html .bi .tb-group { flex: 1 0 100%; justify-content: center; }
+html .gear .tb-group .tb-btn, html .bi .tb-group .tb-btn { flex: 1 1 auto; justify-content: center; padding: 0 8px; }
+html .gear .tb-group, html .bi .tb-group { flex-wrap: wrap; }
+
+/* Phones: the running total is pinned over the inputs, so keep it to the numbers */
+@media (max-width: 700px) {
+  html .gear .summary .sum-row, html .gear .summary .sum-sub, html .bi .summary .sum-sub { display: none; }
+}

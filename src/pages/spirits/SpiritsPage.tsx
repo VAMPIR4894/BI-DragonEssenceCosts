@@ -14,7 +14,7 @@ export default function SpiritsPage() {
 
   return (
     <CalcPage title="Heroic Spirits" subtitle="Track the level (0–100) of your heroic spirits and see the spirit shards you still need."
-      state={s} onReset={() => setS(cleanState(undefined))} flash={flash} toast={toast}>
+      state={s} onReset={() => { const prev = s; setS(cleanState(undefined)); return () => setS(prev); }} flash={flash} toast={toast}>
       <div className="ws">
         <div className="ws-head">
           <div><h2>Spirit levels</h2><div className="sub">{n} spirit{plural} · {maxed} maxed · {pct}% of the spirit shards spent</div></div>

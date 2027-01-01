@@ -23,7 +23,7 @@ export default function UwPage() {
 
   return (
     <CalcPage title="Unique Weapons" subtitle="Track the unique weapon level (0–20) and star upgrades of your 6 heroes, and see the UW shards and Meteoric Iron left."
-      state={s} onReset={() => setS(cleanState(undefined))} flash={flash} toast={toast} tabs={tabs}>
+      state={s} onReset={() => { const prev = s; setS(cleanState(undefined)); return () => setS(prev); }} flash={flash} toast={toast} tabs={tabs}>
       {tab === 'lv' ? (
         <div className="ws">
           <div className="ws-head"><div><h2>Weapon levels</h2><div className="sub">{HEROES} heroes · {maxed} maxed · {pct}% of the shards spent</div></div></div>
