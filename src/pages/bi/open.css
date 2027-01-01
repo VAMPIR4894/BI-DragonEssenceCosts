@@ -1,0 +1,71 @@
+/* Gear-page look for the Institute: no cards, hairline rules, white Manrope text. Styling only. */
+html .page.bi, html .page.bi *:not(h1):not(svg):not(path) { font-family: 'Manrope', -apple-system, 'Segoe UI', sans-serif !important; }
+html .page.bi { font-variant-numeric: tabular-nums lining-nums; color: #fff; }
+html .page.bi .small, html .page.bi .hint, html .page.bi .sum-sub, html .page.bi .rrow .meta, html .page.bi th, html .page.bi .note, html .page.bi .fn-sub, html .page.bi .sum-metrics span, html .page.bi .fm span { color: #fff !important; }
+html .page.bi .rrow .meta.ok { color: #d8b4fe !important; }
+html .page.bi .rrow .meta.warn { color: #fda4af !important; }
+
+/* take the boxes away */
+html .page.bi .panel, html .page.bi .bi-card, html .page.bi .grp-wrap, html .page.bi .breakdown, html .page.bi .summary, html .page.bi .footer,
+html .page.bi .faction-card, html .page.bi .faction-bd, html .page.bi .fm, html .page.bi .sum-metrics > div, html .page.bi .totals-section {
+  background: none !important; border: 0 !important; border-radius: 0 !important; box-shadow: none !important; padding-left: 0 !important; padding-right: 0 !important;
+}
+html .page.bi .panel { padding-top: 0 !important; }
+
+/* BI level: one line with a rule under it */
+html .page.bi .bi-card { border-bottom: 1px solid #3b2d63 !important; padding-top: 0 !important; padding-bottom: 16px !important; }
+
+/* research groups: a heading, a rule, then rows */
+html .page.bi .rows { column-gap: 48px; }
+html .page.bi .grp-wrap { padding-top: 4px !important; }
+html .page.bi .grp { color: #d8b4fe !important; border-bottom: 1px solid #5b4a85 !important; padding-bottom: 8px !important; }
+html .page.bi .grp-prog { background: none !important; padding: 0 !important; color: #fff !important; }
+html .page.bi .rrow { padding-left: 0 !important; padding-right: 0 !important; border-radius: 0; }
+
+/* totals: big white number, like the Gear page */
+html .page.bi .summary { padding-top: 0 !important; }
+html .page.bi .sum-head { color: #fff; font-size: 16px; }
+html .page.bi .sum-head b { display: block; color: #fff; font-size: 48px; font-weight: 800; line-height: 1.1; }
+html .page.bi .sum-metrics b { font-size: 22px; }
+
+/* breakdown tables: rules only */
+html .page.bi .breakdown > summary, html .page.bi .breakdown h4, html .page.bi .faction-bd h3 { color: #fff !important; }
+html .page.bi table, html .page.bi th, html .page.bi td { background: none !important; border-left: 0 !important; border-right: 0 !important; }
+html .page.bi th, html .page.bi td { border-top: 0 !important; border-bottom: 1px solid #1f1733 !important; }
+html .page.bi th { border-bottom-color: #5b4a85 !important; text-transform: none; font-size: 13px; }
+html .page.bi .side { scrollbar-width: none; }
+
+/* faction picker: coloured underline instead of boxes (faction colours stay) */
+html .page.bi .fnav { gap: 0; border-bottom: 1px solid #3b2d63; }
+html .page.bi .fnav-card, html .page.bi .fnav-card:hover { background: none !important; border: 0 !important; border-radius: 0 !important; box-shadow: none !important; transform: none !important; }
+html .page.bi .fnav-card[aria-selected="true"] { background: linear-gradient(to bottom, transparent 20%, rgba(var(--c), .35)) !important; box-shadow: inset 0 -3px 0 rgb(var(--c)) !important; }
+html .page.bi .fnav-card::after { display: none; }
+
+/* the stuck total still needs a backing where it floats over the inputs */
+@media (max-width: 1099px) { html .page.bi .summary { background: rgba(18, 12, 34, .96) !important; border-top: 1px solid #5b4a85 !important; padding: 10px 12px !important; } html .page.bi .sum-head b { display: inline; font-size: 24px; } }
+/* tabular figures only where numbers line up in columns, so "T11" doesn't gap */
+html .page.bi { font-variant-numeric: lining-nums; }
+html .page.bi td, html .page.bi .sum-head b, html .page.bi .sum-metrics b, html .page.bi .fm b, html .page.bi input { font-variant-numeric: tabular-nums lining-nums; }
+@media (min-width: 1100px) { html .page.bi .side .summary.summary, html .page.bi .layout .summary.summary { background: none !important; } }
+/* T11 tab: pack the research groups down two columns so short groups leave no holes */
+@media (min-width: 1100px) {
+  html .page.bi .layout:not(.t2) .panel > .rows { display: block !important; column-count: 2; column-gap: 40px; }
+  html .page.bi .layout:not(.t2) .panel > .rows > .grp-wrap { break-inside: avoid; margin: 0 0 10px !important; padding-bottom: 0 !important; }
+  /* one box round the whole right column (totals and tables) */
+  html .page.bi .layout:not(.t2) .side { border: 1px solid rgba(91, 74, 133, .7); border-radius: 14px; padding: 16px; }
+}
+html .page.bi .rrow { padding-top: 7px !important; padding-bottom: 7px !important; }
+html .page.bi .grp { padding-top: 0 !important; }
+/* The right box is exactly as tall as the research list; its tables scroll inside it.
+   contain: size stops the long tables from setting the row height. */
+@media (min-width: 1100px) {
+  html .page.bi .layout:not(.t2) > .side { position: static !important; align-self: stretch; height: auto !important; max-height: none !important; min-height: 0; contain: size; overflow-y: auto; scrollbar-width: thin; scrollbar-color: #5b4a85 transparent; }
+  html .page.bi .layout:not(.t2) > .main > .panel { margin-bottom: 0 !important; }
+  html .page.bi .layout:not(.t2) > .side > * { flex: none; }
+}
+@media (min-width: 1100px) { html .page.bi .layout:not(.t2) > .main > .panel { padding-bottom: 0 !important; } }
+/* T11 breakdown uses the Tier 2 breakdown rows, in the site purple */
+html .page.bi .breakdown { --f: 168, 85, 247; --fl: #d8b4fe; }
+html .page.bi .breakdown .bdr { grid-template-columns: minmax(0, 1.7fr) minmax(28px, 1fr) 42px 44px 46px; gap: 8px; padding-left: 0; padding-right: 0; }
+@media (min-width: 1100px) { html .page.bi .layout:not(.t2) { grid-template-columns: minmax(0, 1fr) 420px; } }
+@media (max-width: 600px) { html .page.bi .breakdown .bdr { grid-template-columns: minmax(0, 1fr) 42px 48px 48px; } }

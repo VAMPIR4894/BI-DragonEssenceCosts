@@ -1,0 +1,24 @@
+/* Page top bar: tabs with a glowing underline on the left, quiet actions on the right, one line below.
+   Wrap a page's tabs and <Toolbar> in <div className="topbar"> to use it. Class doubled to outrank older page styles. */
+html .page .topbar.topbar { display: flex; flex-wrap: wrap; align-items: stretch; justify-content: space-between; gap: 0; margin: 0; border-bottom: 1px solid #3b2d63; }
+html .page .topbar.topbar, html .page .topbar.topbar * { font-family: 'Manrope', -apple-system, 'Segoe UI', sans-serif !important; }
+html .page .topbar.topbar .tabs { display: flex; align-items: flex-end; gap: 0; margin: 0; padding: 0; }
+html .page .topbar.topbar .tab, html .page .topbar.topbar .tab:hover, html .page .topbar.topbar .tab[aria-selected] { height: 48px; min-height: 0; margin: 0; padding: 0 28px !important; font-size: 14px; background: none !important; border: 0 !important; border-radius: 0 !important; box-shadow: none !important; transform: none !important; color: #fff !important; }
+html .page .topbar.topbar .tab:hover { background: rgba(168, 85, 247, .12) !important; }
+html .page .topbar.topbar .tab[aria-selected="true"] { background: linear-gradient(to bottom, transparent 20%, rgba(168, 85, 247, .45)) !important; box-shadow: inset 0 -3px 0 #c084fc !important; }
+html .page .topbar.topbar .toolbar { display: flex !important; flex-wrap: nowrap; align-items: center; justify-content: flex-end !important; gap: 4px; margin: 0 !important; padding: 0; }
+html .page .topbar.topbar .tb-group { display: flex; flex: none; flex-wrap: nowrap; gap: 4px; background: none !important; border: 0; border-radius: 0; overflow: visible; }
+html .page .topbar.topbar .tb-btn, html .page .topbar.topbar .tb-btn:hover { flex: none !important; height: 40px !important; padding: 0 12px !important; border: 0 !important; border-radius: 10px !important; background: none !important; box-shadow: none !important; transform: none !important; font-size: 13px; color: #fff !important; }
+html .page .topbar.topbar .tb-btn:hover { background: rgba(168, 85, 247, .18) !important; }
+html .page .topbar.topbar .tb-reset { color: #fca5a5 !important; }
+html .page .topbar.topbar .tab:focus-visible, html .page .topbar.topbar .tb-btn:focus-visible { outline: 2px solid #d8b4fe; outline-offset: -3px; }
+@media (max-width: 600px) {
+  html .page .topbar.topbar { border-bottom: 0; }
+  html .page .topbar.topbar .tabs { width: 100%; border-bottom: 1px solid #3b2d63; }
+  html .page .topbar.topbar .tab { flex: 1 1 0; height: 44px; padding: 0 6px !important; white-space: nowrap; font-size: 13px; }
+  html .page .topbar.topbar .toolbar { width: 100%; padding: 2px 0; }
+  html .page .topbar.topbar .tb-group { flex: 1; }
+  html .page .topbar.topbar .tb-group .tb-btn { flex: 1 1 auto !important; }
+  html .page .topbar.topbar .tb-btn { padding: 0 4px !important; font-size: 12px; }
+  html .page .topbar.topbar .tb-btn svg { display: none; }
+}

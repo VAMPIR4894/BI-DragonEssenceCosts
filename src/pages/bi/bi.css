@@ -536,3 +536,20 @@
   .bi .tb-group{ flex: 1; }
   .bi .tb-group .tb-btn{ flex: 1; padding: 0 8px !important; }
 }
+
+/* Same see-through glass as the home page tiles, so the particles show. Layout unchanged. */
+html .page.bi .panel { background: rgba(20, 12, 40, .18) !important; border: 1px solid rgba(192, 132, 252, .16) !important; box-shadow: inset 0 1px 0 rgba(255, 255, 255, .06) !important; }
+html .page.bi .bi-card, html .page.bi .grp-wrap, html .page.bi .breakdown, html .page.bi .summary, html .page.bi .footer {
+  background: linear-gradient(155deg, rgba(88, 48, 156, .28), rgba(36, 20, 68, .22) 55%, rgba(20, 12, 40, .3)) !important;
+  border: 1px solid rgba(192, 132, 252, .22) !important; border-radius: 18px !important;
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, .09), 0 10px 28px rgba(0, 0, 0, .35) !important;
+}
+html .page.bi .tb-group { background: rgba(36, 20, 68, .3) !important; border-color: rgba(192, 132, 252, .25) !important; }
+html .page.bi table { background: transparent !important; }
+/* the total can stick over the inputs on narrow screens, so keep it nearly solid */
+html .page.bi .summary { background: rgba(28, 16, 52, .94) !important; }
+/* keep the stuck total above the VAMPIR badge */
+@media (max-width: 700px) { html .page.bi .summary { bottom: 52px !important; } }
+
+/* The shared top bar spans both columns, above the panel and the summary */
+.bi .topbar { margin-bottom: 18px !important; }

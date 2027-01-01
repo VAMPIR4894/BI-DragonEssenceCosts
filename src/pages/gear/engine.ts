@@ -13,7 +13,7 @@ export function stepCost(i: number): StepCost {
 }
 
 export type GearTab = 'lv' | 'pr';
-export interface GearState { tab: GearTab; pieces: number; lv: { c: number; t: number }; pr: { s: number; st: number; t: number } }
+export interface GearState { tab: GearTab; pieces: number; lv: { c: number; t: number; have?: number }; pr: { s: number; st: number; t: number } }
 export const DEFAULTS: GearState = { tab: 'lv', pieces: 1, lv: { c: 0, t: MAXLV }, pr: { s: 0, st: 0, t: MAXSTAR } };
 
 const clamp = (v: number, lo: number, hi: number) => Math.max(lo, Math.min(hi, v));
@@ -21,12 +21,13 @@ const int = (v: unknown, d: number) => { const n = parseInt(String(v), 10); retu
 
 /** Validates saved, shared or edited state into a consistent one. */
 export function normalize(raw: unknown): GearState {
-  const o = (raw && typeof raw === 'object' ? raw : {}) as Partial<{ tab: unknown; pieces: unknown; lv: { c?: unknown }; pr: { s?: unknown; st?: unknown } }>;
+  const o = (raw && typeof raw === 'object' ? raw : {}) as Partial<{ tab: unknown; pieces: unknown; lv: { c?: unknown; t?: unknown; have?: unknown }; pr: { s?: unknown; st?: unknown } }>;
   const s = clamp(int(o.pr?.s, 0), 0, MAXSTAR);
+  const c = clamp(int(o.lv?.c, 0), 0, MAXLV), goal = clamp(int(o.lv?.t, MAXLV), 0, MAXLV), have = clamp(int(o.lv?.have, 0), 0, 99999999);
   return {
     tab: o.tab === 'pr' ? 'pr' : 'lv',
     pieces: clamp(int(o.pieces, 1) || 1, 1, 99),
-    lv: { c: clamp(int(o.lv?.c, 0), 0, MAXLV), t: MAXLV },
+    lv: { c, t: goal > c ? goal : MAXLV, ...(have ? { have } : {}) },
     pr: { s, st: s >= MAXSTAR ? 0 : clamp(int(o.pr?.st, 0), 0, STEPS - 1), t: MAXSTAR }
   };
 }

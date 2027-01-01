@@ -83,12 +83,12 @@ function Dock() {
 // Light trail that follows the cursor (the existing glowcursor.js, served from /public)
 function useGlowCursor() {
   useEffect(() => {
-    if (!window.matchMedia('(hover: hover) and (pointer: fine)').matches) return;
+    if (!window.matchMedia('(hover: hover) and (pointer: fine)').matches || document.querySelector('script[src="/glowcursor.js"]')) return;
     const s = document.createElement('script');
     s.src = '/glowcursor.js';
     s.onload = () => {
       const g = (window as unknown as { GlowCursor?: (o: object) => void }).GlowCursor;
-      g?.({ color: '#a259f7', secondaryColor: '#6d28d9', intensity: 1.3, trailWidth: 3, linger: 1.4, glow: 1.2, hotspot: 0.8, clickBurst: true, quality: 'medium', theme: 'dark' });
+      g?.({ color: '#a259f7', secondaryColor: '#6d28d9', intensity: 1.3, trailWidth: 3, linger: 1.4, glow: 1.2, hotspot: 0.8, clickBurst: true, quality: 'low', maxDevicePixelRatio: 1, theme: 'dark' });
     };
     document.body.appendChild(s);
   }, []);

@@ -75,7 +75,7 @@ html .page button, html .page select { font-family: inherit; }
 
 /* Gear and Institute put the toolbar in a narrow column: let it wrap instead of clipping the labels */
 html .gear .toolbar, html .bi .toolbar { flex-wrap: wrap; justify-content: center; }
-html .gear .tb-group, html .bi .tb-group { flex: 1 0 100%; justify-content: center; }
+html .gear .tb-group, html .bi .tb-group { flex: 1 1 340px; justify-content: center; }
 html .gear .tb-group .tb-btn, html .bi .tb-group .tb-btn { flex: 1 1 auto; justify-content: center; padding: 0 8px; }
 html .gear .tb-group, html .bi .tb-group { flex-wrap: wrap; }
 
@@ -114,3 +114,13 @@ html .dock-icon[aria-current]::after { display: none; }
 
 /* Some figures set tabular-nums, which drops lining-nums and brings back the small "o" zero */
 html .page * { font-feature-settings: "lnum"; }
+
+/* Smooth scrolling: blurring what is behind a fixed or stuck box is redone every frame
+   while the particles drift and the page scrolls, so use solid-enough fills instead */
+html .dock, html .credit, html .page.bi .summary, html .page.gear .summary {
+  -webkit-backdrop-filter: none !important; backdrop-filter: none !important;
+}
+html .dock { background: rgba(18, 10, 34, .94); }
+html .page.bi .summary, html .page.gear .summary { background-color: rgba(20, 11, 38, .94) !important; }
+/* the big panels and cards were blurring the moving particles too */
+html .page :is(.panel, .bi-card, .card, .breakdown, .footer, .summary), html .toast { -webkit-backdrop-filter: none !important; backdrop-filter: none !important; }

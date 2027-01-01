@@ -1,0 +1,131 @@
+/* Level upgrades: one open page with rules and spacing instead of cards */
+html .page.gear .lvx { max-width: 900px; margin: 28px auto 0; color: #f1ecff; font-variant-numeric: tabular-nums; }
+html .page.gear .lvx .dim { color: #a99fc4; font-size: 13px; }
+html .page.gear .lvx .head { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: flex-end; gap: 16px; }
+html .page.gear .lvx .total { font-size: clamp(40px, 8vw, 60px); font-weight: 700; line-height: 1; margin-bottom: 8px; }
+html .page.gear .lvx .controls { display: flex; flex-direction: column; align-items: flex-end; gap: 8px; color: #a99fc4; }
+html .page.gear .lvx button { background: none; border: 0; box-shadow: none; color: inherit; font: inherit; cursor: pointer; padding: 0; margin: 0; min-width: 0; min-height: 0; }
+html .page.gear .lvx button:focus-visible, html .page.gear .lvx input:focus-visible { outline: 2px solid #d8b4fe; outline-offset: 2px; }
+html .page.gear .lvx .controls button { width: 34px; height: 34px; color: #d8b4fe; font-size: 20px; }
+html .page.gear .lvx .controls button:disabled { opacity: .35; cursor: default; }
+html .page.gear .lvx input.v { width: 3.2em; height: 34px; padding: 0 4px; text-align: center; background: none; border: 0; border-bottom: 1px solid #a855f7; border-radius: 0; color: #fff; font: inherit; font-size: 17px; }
+html .page.gear .lvx input.v.wide { width: 6.5em; }
+html .page.gear .lvx .chart { display: flex; align-items: stretch; gap: 3px; height: 180px; margin-top: 28px; border-bottom: 1px solid #5b4a85; }
+html .page.gear .lvx .chart button { flex: 1; display: flex; align-items: flex-end; }
+html .page.gear .lvx .chart i { display: block; width: 100%; background: #a855f7; transition: background .15s; }
+html .page.gear .lvx .chart .done i { background: #43306e; }
+html .page.gear .lvx .chart .can i { background: #f0e4ff; }
+html .page.gear .lvx .chart .past i { background: #221838; }
+html .page.gear .lvx .chart button:hover i { background: #d8b4fe; }
+html .page.gear .lvx .axis { display: flex; justify-content: space-between; margin-top: 6px; color: #a99fc4; font-size: 12px; }
+html .page.gear .lvx .budget { margin: 28px 0; line-height: 2.4; }
+html .page.gear .lvx .budget b { color: #d8b4fe; font-size: 17px; }
+html .page.gear .lvx table { width: 100%; table-layout: fixed; border-collapse: collapse; background: none; border-radius: 0; font-size: 14px; }
+html .page.gear .lvx th, html .page.gear .lvx td { padding: 10px 0; text-align: right; background: none; border: 0; border-bottom: 1px solid #1f1733; font-family: inherit; }
+html .page.gear .lvx th { color: #a99fc4; font-size: 12px; font-weight: 600; border-bottom-color: #5b4a85; text-transform: none; letter-spacing: 0; }
+html .page.gear .lvx th:first-child, html .page.gear .lvx td:first-child { text-align: left; }
+html .page.gear .lvx td button { font-weight: 600; min-height: 24px; }
+html .page.gear .lvx td button::before { content: '▸'; display: inline-block; width: 16px; color: #a855f7; }
+html .page.gear .lvx td button[aria-expanded='true']::before { content: '▾'; }
+html .page.gear .lvx tr.off { color: #8478a3; }
+html .page.gear .lvx tr.one td { padding: 6px 0; font-size: 13px; }
+html .page.gear .lvx tr.one td:first-child { padding-left: 16px; }
+@media (max-width: 600px) {
+  html .page.gear .lvx .controls { align-items: flex-start; }
+  html .page.gear .lvx .chart { gap: 1px; height: 130px; }
+  html .page.gear .lvx table { font-size: 13px; }
+}
+/* the site-wide button skin (gradient pill) must not reach these */
+html .page.gear .lvx button, html .page.gear .lvx button:hover, html .page.gear .lvx button:disabled { background: transparent !important; border: 0 !important; border-radius: 0 !important; box-shadow: none !important; transform: none !important; }
+html .page.gear .lvx .chart button { height: 100% !important; padding: 0 !important; }
+
+/* Desktop: use the width, with the graph on the left and every stage beside it */
+html .page.gear .container:has(.lvx) { max-width: 1360px; }
+@media (min-width: 1000px) {
+      html .page.gear .lvx { max-width: none; display: grid; grid-template-columns: minmax(0, 7fr) minmax(0, 5fr); gap: 56px; align-items: start; margin-top: 36px; }
+  html .page.gear .lvx .chart { height: clamp(220px, 38vh, 380px); gap: 4px; }
+  html .page.gear .lvx th, html .page.gear .lvx td { padding: 8px 0; }
+  html .page.gear .lvx .budget { margin: 24px 0 0; }
+}
+
+/* Bars: soft fade with a thin glass edge. --bar is the colour for each state. */
+html .page.gear .lvx .chart i { --bar: 139, 92, 246; background: linear-gradient(to bottom, rgba(var(--bar), .95), rgba(var(--bar), .12)); border: 1px solid rgba(var(--bar), .85); border-bottom: 0; border-radius: 6px 6px 0 0; box-shadow: inset 0 1px 0 rgba(255, 255, 255, .35); transition: filter .15s; }
+html .page.gear .lvx .chart .done i { --bar: 100, 82, 142; background: linear-gradient(to bottom, rgba(var(--bar), .75), rgba(var(--bar), .1)); }
+html .page.gear .lvx .chart .can i { --bar: 240, 171, 252; background: linear-gradient(to bottom, rgba(var(--bar), .95), rgba(var(--bar), .14)); }
+html .page.gear .lvx .chart .past i { --bar: 62, 48, 96; background: linear-gradient(to bottom, rgba(var(--bar), .6), rgba(var(--bar), .08)); }
+html .page.gear .lvx .chart button:hover i { background: linear-gradient(to bottom, rgba(var(--bar), .95), rgba(var(--bar), .12)); filter: brightness(1.35); }
+@media (max-width: 600px) { html .page.gear .lvx .chart i { border-radius: 3px 3px 0 0; border-width: 1px 0 0; } }
+
+/* Star promotions */
+html .page.gear .lvx .res4 { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 20px; }
+html .page.gear .lvx .res4 .total { font-size: clamp(28px, 4vw, 44px); }
+html .page.gear .lvx .controls.row { flex-direction: row; flex-wrap: wrap; justify-content: flex-start; gap: 24px; margin-top: 28px; }
+html .page.gear .lvx .startable th:first-child, html .page.gear .lvx .startable td:first-child { width: 28%; }
+html .page.gear .lvx tr.sum td { font-weight: 700; border-top: 1px solid #5b4a85; }
+@media (max-width: 600px) {
+  html .page.gear .lvx .startable { font-size: 12px; }
+}
+@media (max-width: 600px) {
+  html .page.gear .lvx .startable { table-layout: fixed; width: 100%; font-size: 11px; }
+  html .page.gear .lvx .startable th { font-size: 10px; letter-spacing: 0; text-transform: none; }
+  html .page.gear .lvx .startable th:first-child, html .page.gear .lvx .startable td:first-child { width: 27%; }
+}
+/* Star promotions: totals in one row, then the graph */
+html .page.gear .lvx .res4 { grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 12px; }
+html .page.gear .lvx .res4 .total { font-size: clamp(24px, 2.8vw, 36px); }
+html .page.gear .lvx .res4 ~ .chart { height: clamp(150px, 24vh, 260px); margin-top: 20px; }
+html .page.gear .lvx .res4 ~ .axis { justify-content: space-around; }
+@media (max-width: 600px) { html .page.gear .lvx .res4 { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+/* Star page: one full-width column, a tall graph with the table under it */
+html .page.gear .lvx.promo { display: block; }
+html .page.gear .lvx.promo .chart { height: clamp(220px, 48vh, 520px); gap: 4px; }
+html .page.gear .lvx.promo .chart button:nth-child(5n + 1):not(:first-child) { margin-left: 28px; }
+html .page.gear .lvx.promo .side-col { margin-top: 40px; }
+@media (max-width: 600px) {
+  html .page.gear .lvx.promo .chart { height: 220px; gap: 1px; }
+  html .page.gear .lvx.promo .chart button:nth-child(5n + 1):not(:first-child) { margin-left: 8px; }
+}
+/* Graph in the top half, table in the bottom half, all on one desktop screen */
+@media (min-width: 1000px) {
+  html .page.gear .lvx.promo { margin-top: 20px; }
+  html .page.gear .lvx.promo .main-col { display: grid; grid-template-columns: minmax(0, 1fr) auto; column-gap: 32px; align-items: end; }
+  html .page.gear .lvx.promo .main-col > * { grid-column: 1 / -1; }
+  html .page.gear .lvx.promo .main-col > .res4 { grid-column: 1; }
+  html .page.gear .lvx.promo .main-col > .controls.row { grid-column: 2; margin: 0; flex-wrap: nowrap; }
+  html .page.gear .lvx.promo .chart { height: clamp(120px, 20vh, 260px); margin-top: 16px; }
+  html .page.gear .lvx.promo .main-col > p { display: none; }
+  html .page.gear .lvx.promo .side-col { margin-top: 16px; }
+  html .page.gear .lvx.promo th, html .page.gear .lvx.promo td { padding: 4px 0; }
+}
+/* One small table per star, side by side */
+html .page.gear .lvx.promo .startables { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 28px; align-items: start; }
+html .page.gear .lvx.promo .startable { table-layout: fixed; width: 100%; font-size: 13px; }
+html .page.gear .lvx.promo .startable caption { caption-side: top; text-align: left; font-weight: 700; font-size: 15px; color: #f1ecff; padding: 0 0 6px; }
+html .page.gear .lvx.promo .startable th:first-child, html .page.gear .lvx.promo .startable td:first-child { width: 22%; }
+@media (min-width: 1000px) { html .page.gear .lvx.promo .startables { grid-template-columns: repeat(5, minmax(0, 1fr)); } }
+@media (min-width: 1000px) {
+  html .page.gear .lvx.promo .startables { column-gap: clamp(28px, 4vw, 64px); }
+  html .page.gear .lvx.promo .startable { table-layout: auto; }
+}
+/* Outline round each star's table, heading included */
+/* One even, rounded 1px line drawn by the wrapper, not by the table */
+html .page.gear .lvx.promo .star-box { border: 1px solid #5b4a85; border-radius: 12px; overflow: hidden; }
+html .page.gear .lvx.promo .startable { border: 0; border-radius: 0; margin: 0; box-shadow: none; }
+html .page.gear .lvx.promo .startable caption { border: 0; border-bottom: 1px solid #1f1733; padding: 8px 10px; margin: 0; }
+html .page.gear .lvx.promo .startable tr:last-child td { border-bottom: 0; padding-bottom: 7px; }
+html .page.gear .lvx.promo .startable th:first-child, html .page.gear .lvx.promo .startable td:first-child { padding-left: 10px; }
+html .page.gear .lvx.promo .startable th:last-child, html .page.gear .lvx.promo .startable td:last-child { padding-right: 10px; }
+@media (min-width: 1000px) { html .page.gear .lvx.promo .startables { column-gap: clamp(20px, 2.4vw, 36px); } }
+html .page.gear .lvx.promo .star-box { border-color: rgba(91, 74, 133, .7); }
+
+
+/* Gear page type: Manrope (taller, less wide than Syne) and white text */
+html .page.gear, html .page.gear *:not(h1):not(svg):not(path) { font-family: 'Manrope', -apple-system, 'Segoe UI', sans-serif !important; }
+html .page.gear { font-variant-numeric: tabular-nums lining-nums; }
+html .page.gear .small, html .page.gear .lvx .dim, html .page.gear .lvx .controls, html .page.gear .lvx .axis, html .page.gear .lvx th, html .page.gear .lvx .budget { color: #fff !important; }
+html .page.gear .lvx .dim { font-size: 14px; }
+html .page.gear .lvx th { font-size: 13px; font-weight: 700; }
+html .page.gear .lvx td { font-size: 14px; font-weight: 500; }
+html .page.gear .lvx .axis { font-size: 13px; }
+/* finished rows stay quieter, but white rather than grey-purple */
+html .page.gear .lvx tr.off { color: rgba(255, 255, 255, .55); }

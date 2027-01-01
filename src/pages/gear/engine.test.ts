@@ -21,4 +21,8 @@ describe('legendary gear', () => {
     expect(normalize(undefined)).toEqual(DEFAULTS);
     expect(normalize({ pieces: 500, lv: { c: 99 }, pr: { s: 9, st: 4 } })).toMatchObject({ pieces: 99, lv: { c: 40 }, pr: { s: 5, st: 0 } });
   });
+  it('keeps a goal above the current level and the runes you have', () => {
+    expect(normalize({ lv: { c: 12, t: 28, have: 20000 } }).lv).toEqual({ c: 12, t: 28, have: 20000 });
+    expect(normalize({ lv: { c: 30, t: 28 } }).lv).toEqual({ c: 30, t: 40 });
+  });
 });

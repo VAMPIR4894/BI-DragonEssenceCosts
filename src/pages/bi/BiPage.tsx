@@ -7,6 +7,7 @@ import {
   type BiState, type BiTab, type Research, type Scope
 } from './engine';
 import './bi.css';
+import './open.css';
 
 const fmt = (n: number) => n.toLocaleString();
 const pct = (n: number, d: number) => (d ? Math.min(100, Math.max(0, (n / d) * 100)) : 100);
@@ -85,19 +86,36 @@ function Summary({ s }: { s: BiState }) {
 
 function T1Breakdown({ s, open }: { s: BiState; open: boolean }) {
   const c = computeT1(s);
-  const table = (title: string, th: string, rows: typeof c.t11Rows) => (
-    <>
-      <h4>{title}</h4>
-      <table><thead><tr><th className="text-left">Research</th><th>Current</th><th>{th}</th><th>DE Needed</th></tr></thead>
-        <tbody>{rows.map((r) => <tr key={r.name}><td className="text-left">{r.name}</td><td>{r.current}</td><td>{r.target}</td><td>{fmt(r.add)}</td></tr>)}</tbody></table>
-    </>
-  );
+  // Same columns as the Tier 2 research breakdown: progress bar, level, DE spent, DE left.
+  const table = (title: string, rows: typeof c.t11Rows) => {
+    const full = rows.map((r) => {
+      const costs = RESEARCHES.find((x) => x.name === r.name)?.costs ?? [];
+      return { ...r, spent: costs.slice(0, Math.min(r.current, r.target)).reduce((a, n) => a + n, 0) };
+    });
+    const sum = (k: 'current' | 'target' | 'spent' | 'add') => full.reduce((a, r) => a + (k === 'current' ? Math.min(r.current, r.target) : r[k]), 0);
+    return (
+      <>
+        <h4>{title}</h4>
+        <div className="bdl">
+          <div className="bdr head"><span className="bdn">Research</span><span className="bdb"><span style={{ width: (sum('target') ? (sum('current') / sum('target')) * 100 : 100).toFixed(1) + '%' }} /></span><span className="bdlv">Lv</span><span className="bdsp">Spent</span><span className="bdre">Left</span></div>
+          {full.map((r) => (
+            <div className={'bdr' + (r.add === 0 ? ' done' : '')} key={r.name}>
+              <span className="bdn">{r.name}</span>
+              <span className="bdb"><span style={{ width: (r.target ? Math.min(100, (r.current / r.target) * 100) : 100).toFixed(0) + '%' }} /></span>
+              <span className="bdlv">{r.current}/{r.target}</span><span className="bdsp">{fmt(r.spent)}</span><span className="bdre">{r.add === 0 ? '✓' : fmt(r.add)}</span>
+            </div>
+          ))}
+          <div className="bdr bdtot"><span className="bdn">Total</span><span className="bdb"><span style={{ width: (sum('target') ? (sum('current') / sum('target')) * 100 : 100).toFixed(1) + '%' }} /></span><span className="bdlv">{sum('current')}/{sum('target')}</span><span className="bdsp">{fmt(sum('spent'))}</span><span className="bdre">{fmt(sum('add'))}</span></div>
+        </div>
+      </>
+    );
+  };
   return (
     <details className="breakdown" open={open}>
       <summary>Per-research breakdown &amp; cheapest next steps</summary>
       <div className="bd-body">
-        {table('T11-required research', 'Target', c.t11Rows)}
-        {table('Full research maxing', 'Max', c.maxRows)}
+        {table('T11-required research', c.t11Rows)}
+        {table('Full research maxing', c.maxRows)}
         <div className="totals-section">
           <div><strong>Total DE for T11-required research:</strong> {fmt(c.t11Sum)} DE</div>
           <div><strong>Total DE to max all research:</strong> {fmt(c.maxTreeSum)} DE</div>
@@ -137,15 +155,17 @@ export default function BiPage() {
         <h1>Brilliance Institute — DE Calculator</h1>
         <p className="small">{INTRO[tab]}</p>
         <details className="about"><summary>What's this?</summary><p>{ABOUT[tab]}</p></details>
+        <div className="topbar">
+        <div className="tabs" role="tablist" aria-label="Calculator mode"
+          onKeyDown={(e) => { if (e.key === 'ArrowRight' || e.key === 'ArrowLeft') set((st) => ({ ...st, tab: st.tab === 't1' ? 't2' : 't1' })); }}>
+          {([['t1', 'Unlock T11 Troops'], ['t2', 'Tier 2 Unlock (70%)']] as [BiTab, string][]).map(([id, label]) => (
+            <button key={id} className="tab" role="tab" aria-selected={tab === id} tabIndex={tab === id ? 0 : -1} onClick={() => set((st) => ({ ...st, tab: id }))}>{label}</button>
+          ))}
+        </div>
+        <Toolbar state={shareData(s)} flash={flash} onReset={onReset} />
+        </div>
         <div className={'layout' + (tab === 't2' ? ' t2' : '')}>
           <main className="main">
-            <div className="tabs" role="tablist" aria-label="Calculator mode"
-              onKeyDown={(e) => { if (e.key === 'ArrowRight' || e.key === 'ArrowLeft') set((st) => ({ ...st, tab: st.tab === 't1' ? 't2' : 't1' })); }}>
-              {([['t1', 'Unlock T11 Troops'], ['t2', 'Tier 2 Unlock (70%)']] as [BiTab, string][]).map(([id, label]) => (
-                <button key={id} className="tab" role="tab" aria-selected={tab === id} tabIndex={tab === id ? 0 : -1} onClick={() => set((st) => ({ ...st, tab: id }))}>{label}</button>
-              ))}
-            </div>
-            <Toolbar state={shareData(s)} flash={flash} onReset={onReset} />
             <div className="panel">
               {tab === 't1' ? (
                 <>
@@ -194,14 +214,14 @@ export default function BiPage() {
                             <Rows scope={scope} s={s} set={set} twoCols />
                             <section className="faction-bd">
                               <h3>Research breakdown</h3>
-                              <div className="bdl bdhead"><div className="bdr head"><span className="bdn">Research</span><span className="bdb" /><span className="bdlv">Lv</span><span className="bdsp">Spent</span><span className="bdre">Left</span></div></div>
+                              <div className="bdl bdhead"><div className="bdr head"><span className="bdn">Research</span><span className="bdb"><span style={{ width: (tm ? (tl / tm) * 100 : 100).toFixed(1) + '%' }} /></span><span className="bdlv">Lv</span><span className="bdsp">Spent</span><span className="bdre">Left</span></div></div>
                               <div className="bd-body bd-scroll"><div className="bdl">
                                 {f.rows.map((r) => (
                                   <div className={'bdr' + (r.left === 0 ? ' done' : '')} key={r.name}><span className="bdn">{r.name}</span>
                                     <span className="bdb"><span style={{ width: (r.max ? (r.lv / r.max) * 100 : 100).toFixed(0) + '%' }} /></span>
                                     <span className="bdlv">{r.lv}/{r.max}</span><span className="bdsp">{fmt(r.spent)}</span><span className="bdre">{r.left === 0 ? '✓' : fmt(r.left)}</span></div>
                                 ))}
-                                <div className="bdr bdtot"><span className="bdn">Total</span><span className="bdb" /><span className="bdlv">{tl}/{tm}</span><span className="bdsp">{fmt(f.spent)}</span><span className="bdre">{fmt(f.total - f.spent)}</span></div>
+                                <div className="bdr bdtot"><span className="bdn">Total</span><span className="bdb"><span style={{ width: (tm ? (tl / tm) * 100 : 100).toFixed(1) + '%' }} /></span><span className="bdlv">{tl}/{tm}</span><span className="bdsp">{fmt(f.spent)}</span><span className="bdre">{fmt(f.total - f.spent)}</span></div>
                               </div></div>
                             </section>
                           </div>
