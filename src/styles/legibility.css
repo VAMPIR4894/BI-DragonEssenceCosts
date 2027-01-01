@@ -50,10 +50,6 @@ html .trial h2.sec { font-weight: 400; }
 .dock-icon { width: 44px; height: 44px; font-size: 22px; }
 .dock-icon .lbl { display: none; }
 .dock-handle, .dock-backdrop { display: none; }
-@media (max-width: 700px) {
-  html .credit { position: static !important; width: max-content !important; margin: 20px auto 0 !important; }
-}
-
 @media (max-width: 480px) {
   html .trial .tb-group { flex-wrap: wrap; justify-content: center; }
   html .trial .toolbar { justify-content: center; }
@@ -100,7 +96,7 @@ html .dock-icon[aria-current] .ico, html .dock-icon[aria-current] .lbl { color: 
 html .dock-icon[aria-current]::after { display: none; }
 /* Phones: the dock is a drawer on the left, opened from a small edge tab or a swipe */
 @media (max-width: 700px) {
-  html body { padding-bottom: 24px !important; }
+  html body { padding-bottom: 72px !important; }
   html .summary { bottom: 12px !important; }
   html .toast { bottom: 20px !important; }
   /* the same floating dock as before, stood on its end */
