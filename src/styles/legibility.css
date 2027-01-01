@@ -49,13 +49,8 @@ html .trial h2.sec { font-weight: 400; }
 /* Dock: sized even without the hover magnifier */
 .dock-icon { width: 44px; height: 44px; font-size: 22px; }
 .dock-icon .lbl { display: none; }
+.dock-handle, .dock-backdrop { display: none; }
 @media (max-width: 700px) {
-  html .dock { gap: 2px; height: auto; padding: 6px; width: calc(100vw - 12px); justify-content: flex-start; overflow-x: auto; scrollbar-width: none; }
-  html .dock-icon { flex: 1 0 58px; width: auto !important; height: 52px !important; flex-direction: column; gap: 3px; border-radius: 12px; }
-  html .dock-icon .ico { font-size: 20px !important; }
-  html .dock-icon .lbl { display: block; font-size: 11px; line-height: 1; color: #e9ddff; }
-  html .dock-icon .tip { display: none; }
-  html .dock-icon[aria-current]::after { display: none; }
   html .credit { position: static !important; width: max-content !important; margin: 20px auto 0 !important; }
 }
 
@@ -92,3 +87,34 @@ html .gear .tb-group, html .bi .tb-group { flex-wrap: wrap; }
 @media (max-width: 700px) {
   html .gear .summary .sum-row, html .gear .summary .sum-sub, html .bi .summary .sum-sub { display: none; }
 }
+
+/* Dock: quiet tiles so the icons read first; only the current page is filled */
+html .dock { gap: 4px; padding: 8px; border-radius: 22px; background: rgba(18, 10, 34, .82); border: 1px solid rgba(192, 132, 252, .22); box-shadow: 0 12px 32px rgba(0, 0, 0, .55), inset 0 1px 0 rgba(255, 255, 255, .06); }
+html .dock-icon { border: 1px solid transparent; border-radius: 30%; background: transparent; transition: background .18s ease-out, color .18s ease-out; }
+html .dock-icon .ico { font-size: 24px; color: #cbb2ff; }
+html .dock-icon:hover, html .dock-icon:focus-visible { background: rgba(162, 89, 247, .18); }
+html .dock-icon:focus-visible { border-color: #d8b4fe; }
+html .dock-icon:hover .ico { color: #fff; }
+html .dock-icon[aria-current] { background: linear-gradient(180deg, #8b45ee, #6a27cf); box-shadow: inset 0 1px 0 rgba(255, 255, 255, .22), 0 4px 10px rgba(0, 0, 0, .35); }
+html .dock-icon[aria-current] .ico, html .dock-icon[aria-current] .lbl { color: #fff; }
+html .dock-icon[aria-current]::after { display: none; }
+/* Phones: the dock is a drawer on the left, opened from a small edge tab or a swipe */
+@media (max-width: 700px) {
+  html body { padding-bottom: 24px !important; }
+  html .summary { bottom: 12px !important; }
+  html .toast { bottom: 20px !important; }
+  /* the same floating dock as before, stood on its end */
+  html .dock { left: 8px; top: 50%; bottom: auto; z-index: 210; width: 72px; height: max-content; max-height: calc(100dvh - 16px); flex-direction: column; align-items: stretch; gap: 2px; padding: 6px; overflow-y: auto; scrollbar-width: none; border-radius: 20px; transform: translate(-120%, -50%); visibility: hidden; transition: transform .24s cubic-bezier(.22, 1, .36, 1), visibility 0s .24s; }
+  html .dock.open { transform: translate(0, -50%); visibility: visible; transition: transform .24s cubic-bezier(.22, 1, .36, 1); }
+  html .dock-icon { flex: none; width: 100% !important; height: 54px !important; flex-direction: column; justify-content: center; gap: 3px; padding: 0; border-radius: 14px; }
+  html .dock-icon .ico { font-size: 22px !important; }
+  html .dock-icon .lbl { display: block; font-size: 11px; line-height: 1; color: #e9ddff; }
+  html .dock-icon .tip { display: none; }
+  html .dock-handle { display: flex; align-items: center; justify-content: center; position: fixed; left: 0; top: 62%; z-index: 190; width: 26px; height: 64px; padding: 0; border-radius: 0 14px 14px 0; border: 1px solid rgba(192, 132, 252, .45); border-left: 0; background: rgba(106, 39, 207, .9); color: #fff; cursor: pointer; touch-action: pan-y; }
+  html .dock-handle svg { width: 18px; height: 18px; }
+  html .dock-backdrop { display: block; position: fixed; inset: 0; z-index: 200; background: rgba(4, 2, 10, .45); }
+}
+@media (prefers-reduced-motion: reduce) { html .dock, html .dock.open { transition: none; } }
+
+/* Some figures set tabular-nums, which drops lining-nums and brings back the small "o" zero */
+html .page * { font-feature-settings: "lnum"; }

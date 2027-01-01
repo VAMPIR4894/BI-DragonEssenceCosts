@@ -1,6 +1,7 @@
-import { useEffect, useMemo, useRef } from 'react';
+import { useEffect, useMemo, useRef, useState } from 'react';
 import { NavLink, Outlet, useLocation } from 'react-router-dom';
 import { HOME_ICON, PAGES } from './pages';
+import { MenuIcon } from '../shared/icons';
 import { useSharedPreview } from '../shared/usePersistentState';
 
 const COLORS = ['#a259f7', '#c084fc', '#7c3aed', '#d8b4fe', '#9333ea'];
@@ -46,20 +47,36 @@ function Dock() {
     return () => { dock.removeEventListener('mousemove', move); dock.removeEventListener('mouseleave', leave); cancelAnimationFrame(raf); };
   }, []);
 
-  // On phones the dock scrolls sideways, so bring the current page into view.
+  // On phones the dock is a drawer: it closes on navigation, Escape or a swipe back.
+  const [open, setOpen] = useState(false);
   const { pathname } = useLocation();
+  useEffect(() => setOpen(false), [pathname]);
   useEffect(() => {
-    const dock = ref.current, cur = dock?.querySelector<HTMLElement>('[aria-current]');
-    if (dock && cur) dock.scrollLeft = cur.offsetLeft - (dock.clientWidth - cur.offsetWidth) / 2;
-  }, [pathname]);
+    let x = 0, y = 0;
+    const start = (e: TouchEvent) => { x = e.touches[0].clientX; y = e.touches[0].clientY; };
+    const end = (e: TouchEvent) => {
+      const dx = e.changedTouches[0].clientX - x, dy = e.changedTouches[0].clientY - y;
+      if (Math.abs(dx) < 50 || Math.abs(dx) < Math.abs(dy)) return;
+      if (dx > 0 && x < 40) setOpen(true); else if (dx < 0) setOpen(false);
+    };
+    const key = (e: KeyboardEvent) => { if (e.key === 'Escape') setOpen(false); };
+    window.addEventListener('touchstart', start, { passive: true });
+    window.addEventListener('touchend', end, { passive: true });
+    window.addEventListener('keydown', key);
+    return () => { window.removeEventListener('touchstart', start); window.removeEventListener('touchend', end); window.removeEventListener('keydown', key); };
+  }, []);
 
   return (
-    <nav className="dock" aria-label="Calculators" ref={ref}>
+    <>
+    <button type="button" className="dock-handle" aria-label="Open menu" aria-controls="dock" aria-expanded={open} onClick={() => setOpen(true)}>{MenuIcon}</button>
+    {open && <div className="dock-backdrop" onClick={() => setOpen(false)} />}
+    <nav id="dock" className={open ? 'dock open' : 'dock'} aria-label="Calculators" ref={ref} onClick={(e) => { if ((e.target as Element).closest('a')) setOpen(false); }}>
       <NavLink className="dock-icon" to="/" end aria-label="Home"><span className="ico">{HOME_ICON}</span><span className="tip">Home</span><span className="lbl" aria-hidden="true">Home</span></NavLink>
       {PAGES.map((p) => p.ported
         ? <NavLink key={p.to} className="dock-icon" to={p.to} aria-label={p.label}><span className="ico">{p.icon}</span><span className="tip">{p.label}</span><span className="lbl" aria-hidden="true">{p.short}</span></NavLink>
         : <a key={p.to} className="dock-icon" href={p.to} aria-label={p.label}><span className="ico">{p.icon}</span><span className="tip">{p.label}</span><span className="lbl" aria-hidden="true">{p.short}</span></a>)}
     </nav>
+    </>
   );
 }
 

@@ -7,6 +7,7 @@ import {
 } from './engine';
 import { RELICS, PRONGS_PER_STAR, TIERS, TOTAL as RELIC_TOTAL } from '../relics/engine';
 import { IRON } from '../uw/engine';
+import { StarIcon } from '../../shared/icons';
 import './factions.css';
 
 const FACTIONS = [
@@ -128,7 +129,7 @@ export default function FactionsPage() {
         );
       })}
       <button type="button" role="tab" className="fn" aria-selected={tab === 'all'} onClick={() => setS((st) => ({ ...st, tab: 'all' }))}>
-        <span className="allico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round"><path d="M12 3l2.5 5.5L20 9.5l-4 4 1 6L12 16.8 7 19.5l1-6-4-4 5.5-1z" /></svg></span>
+        <span className="allico">{StarIcon}</span>
         <span><b>All factions</b><span className="s">{sum(s.f.map((f) => f.length))} heroes</span></span>
       </button>
     </div>
