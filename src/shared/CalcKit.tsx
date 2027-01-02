@@ -44,16 +44,18 @@ export function Toolbar({ state, onReset, flash }: { state: unknown; onReset: ()
 }
 
 /** Page frame: title, subtitle, share/save toolbar, then the calculator. */
-export function CalcPage({ title, subtitle, state, onReset, flash, toast, children, tabs }: {
+export function CalcPage({ title, subtitle, state, onReset, flash, toast, children, tabs, open }: {
   title: string; subtitle: string; state: unknown; onReset: () => (() => void) | void; flash: (m: string, undo?: () => void) => void; toast: ReactNode; children: ReactNode; tabs?: ReactNode;
+  /** Redesigned pages: full width, with the tabs and toolbar in one top bar. */
+  open?: boolean;
 }) {
+  const bar = <Toolbar state={state} flash={flash} onReset={() => { const undo = onReset(); flash('Reset.', undo || undefined); }} />;
   return (
-    <div className="page calc">
+    <div className={'page calc' + (open ? ' open' : '')}>
       <div className="container">
         <h1>{title}</h1>
         <p className="small">{subtitle}</p>
-        {tabs}
-        <Toolbar state={state} flash={flash} onReset={() => { const undo = onReset(); flash('Reset.', undo || undefined); }} />
+        {open ? <div className="topbar">{tabs}{bar}</div> : <>{tabs}{bar}</>}
         <main>{children}</main>
       </div>
       {toast}
